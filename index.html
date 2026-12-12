@@ -2,1234 +2,2265 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>今天放假，但我好像關不了機 · 第二天</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>成語消消樂</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@700;900&display=swap" rel="stylesheet" />
+
   <style>
-    /* 終端機專屬視覺與動畫樣式 */
     :root {
-      --bg-void: #050805;
-      --bg-panel: #0a0e0a;
-      --bg-screen: #070b07;
-      --border-crt: #1f4a2c;
-      --accent-green: #5eff9b;
-      --text-main: #b7f0d0;
+      --bg-cream: #FBF7EE;
+      --bg-sage: #E3EFE3;
+      --surface-card: #FFFDF8;
+      --tile-bg: #FFFDF9;
+      --tile-border: #8CAE82;
+      --tile-selected-bg: #FFE999;
+      --tile-selected-border: #1C4B33;
+      --ink-primary: #18281E;
+      --ink-secondary: #3B5244;
+      --accent-green: #23533A;
+      --accent-green-dark: #163726;
     }
 
     * {
       box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
     }
 
-    body {
+    html, body {
       margin: 0;
-      min-height: 100vh;
-      background-color: var(--bg-void);
-      background-image:
-        radial-gradient(circle at 50% 15%, rgba(94, 255, 155, 0.08), transparent 55%),
-        linear-gradient(to bottom, rgba(10, 22, 14, 0.85), rgba(5, 8, 5, 0.98));
-      font-family: 'JetBrains Mono', 'Courier New', Courier, monospace;
-      color: var(--text-main);
+      padding: 0;
+      min-height: 100%;
+      background: linear-gradient(180deg, var(--bg-cream) 0%, var(--bg-sage) 100%);
+      color: var(--ink-primary);
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      touch-action: manipulation;
+      overflow-x: hidden;
     }
 
-    /* 細微 CRT 掃描線質感 */
-    .crt-scanlines {
-      background: linear-gradient(
-        rgba(18, 16, 16, 0) 50%,
-        rgba(0, 0, 0, 0.22) 50%
-      );
-      background-size: 100% 4px;
+    @keyframes tileDropIn {
+      0% {
+        opacity: 0.35;
+        transform: translateY(-22px) scale(0.95);
+      }
+      75% {
+        transform: translateY(2px) scale(1.02);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
     }
 
-    /* 自訂捲軸 */
-    .terminal-scroll::-webkit-scrollbar {
-      width: 8px;
-    }
-    .terminal-scroll::-webkit-scrollbar-track {
-      background: #0f1a12;
-    }
-    .terminal-scroll::-webkit-scrollbar-thumb {
-      background: #2e6d48;
-      border-radius: 9999px;
-    }
-    .terminal-scroll::-webkit-scrollbar-thumb:hover {
-      background: #3f9161;
-    }
-
-    .line-item {
-      white-space: pre-wrap;
-      word-break: break-word;
-      line-height: 1.65;
+    @keyframes tileClearAnim {
+      0% {
+        transform: scale(1);
+        opacity: 1;
+        background-color: #FFE082;
+      }
+      50% {
+        transform: scale(1.12);
+        opacity: 0.85;
+        background-color: #A5D6A7;
+      }
+      100% {
+        transform: scale(0.25);
+        opacity: 0;
+      }
     }
 
-    .line-sys { color: #5eff9b; }
-    .line-eli { color: #8ef0b0; }
-    .line-warn { color: #ffb86b; }
-    .line-err { color: #ff6b6b; }
-    .line-gold {
-      color: #fae66b;
-      text-shadow: 0 0 10px rgba(255, 217, 102, 0.65);
-    }
-    .line-dim { color: #578a69; }
-    .line-echo { color: #75b3ff; }
-    .line-story { color: #c7e8d8; }
-
-    @keyframes overlayFadeIn {
-      from { opacity: 0; transform: scale(0.96); }
-      to { opacity: 1; transform: scale(1); }
-    }
-
-    @keyframes ticketPulse {
-      0% { box-shadow: 0 0 28px rgba(240, 212, 122, 0.35), 0 0 10px rgba(255, 217, 102, 0.45); }
-      100% { box-shadow: 0 0 85px rgba(240, 212, 122, 0.75), 0 0 36px rgba(255, 238, 170, 0.65); }
+    @keyframes hintFirstCharGlow {
+      0%, 100% {
+        background-color: #FEF08A;
+        border-color: #B45309;
+        color: #78350F;
+        box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.85), 0 0 22px 6px rgba(217, 119, 6, 0.7);
+        transform: scale(1.04);
+      }
+      50% {
+        background-color: #FDE047;
+        border-color: #92400E;
+        color: #451A03;
+        box-shadow: 0 0 0 7px rgba(245, 158, 11, 0.45), 0 0 30px 10px rgba(217, 119, 6, 0.55);
+        transform: scale(1.07);
+      }
     }
 
-    .reward-modal-show {
-      display: flex !important;
-      animation: overlayFadeIn 0.45s ease forwards;
+    @keyframes boardShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
     }
 
-    .reward-card-glow {
-      animation: ticketPulse 1.6s infinite alternate;
+    .tile-drop {
+      animation: tileDropIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .tile-clearing {
+      animation: tileClearAnim 0.32s ease-in forwards;
+      pointer-events: none;
+    }
+
+    .tile-hint-glow {
+      animation: hintFirstCharGlow 1.15s ease-in-out infinite !important;
+      z-index: 10;
+    }
+
+    .board-shake {
+      animation: boardShake 0.3s ease-in-out;
+    }
+
+    /* 高對比清晰漢字方塊 */
+    .char-tile {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+      min-height: 46px;
+      border-radius: 16px;
+      background-color: var(--tile-bg);
+      border: 3px solid var(--tile-border);
+      box-shadow: 0 4px 0 #7C9D71, 0 5px 10px rgba(24, 40, 30, 0.12);
+      color: var(--ink-primary);
+      font-weight: 900;
+      line-height: 1;
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .char-tile:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #7C9D71;
+    }
+
+    .char-tile.is-selected {
+      background-color: var(--tile-selected-bg);
+      border-color: var(--tile-selected-border);
+      box-shadow: 0 4px 0 var(--tile-selected-border), 0 0 0 3px rgba(35, 83, 58, 0.28);
+      transform: translateY(-2px);
+      color: #0E2F1E;
+    }
+
+    /* 棋盤外框與網格：保證明確 1:1 比例與非零寬高，任何裝置皆不會塌陷空白 */
+    #board-frame {
+      width: 100%;
+      background-color: #D8E6D4;
+      border: 3px solid #9CB992;
+      border-radius: 24px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #board {
+      --cols: 5;
+      touch-action: none;
+      display: grid;
+      gap: 10px;
+      width: min(100%, 440px);
+      aspect-ratio: 1 / 1;
+      min-width: 260px;
+      min-height: 300px;
+      margin: 0 auto;
+      grid-template-columns: repeat(var(--cols, 5), minmax(0, 1fr));
+      grid-template-rows: repeat(var(--cols, 5), minmax(0, 1fr));
+    }
+
+    @media (min-width: 640px) {
+      #board-frame {
+        padding: 14px;
+      }
+      #board {
+        gap: 12px;
+        min-height: 340px;
+      }
+    }
+
+    .elder-btn {
+      transition: transform 0.12s ease, background-color 0.14s ease;
+    }
+
+    .elder-btn:active {
+      transform: translateY(2px);
     }
   </style>
 </head>
-<body class="flex items-center justify-center p-2 sm:p-4 md:p-6 overflow-x-hidden">
-  <!-- 主終端機容器 -->
-  <main
-    id="terminalContainer"
-    class="w-full max-w-4xl h-[92vh] min-h-[540px] max-h-[820px] bg-[#0a0e0a] border border-[#1f4a2c] rounded-2xl shadow-[0_0_45px_rgba(0,255,157,0.14),0_18px_50px_rgba(0,0,0,0.9)] flex flex-col overflow-hidden relative"
-    aria-label="放假無聊終端機互動介面"
-  >
-    <!-- 頂部視窗列 -->
-    <header class="bg-[#122016] px-3 sm:px-5 py-2.5 sm:py-3 flex flex-wrap items-center justify-between gap-2 border-b border-[#1f4a2c] text-[#8ef0b0] shrink-0">
-      <div class="flex items-center gap-3 min-w-0">
-        <div class="flex items-center gap-1.5 shrink-0" aria-hidden="true">
-          <span class="w-3 h-3 rounded-full bg-[#b34a4a] inline-block"></span>
-          <span class="w-3 h-3 rounded-full bg-[#b3a64a] inline-block"></span>
-          <span class="w-3 h-3 rounded-full bg-[#4ab36b] inline-block"></span>
+
+<body class="min-h-screen flex flex-col items-center px-3 py-2 sm:px-5 sm:py-3">
+  <div class="w-full max-w-2xl flex flex-col gap-2.5">
+
+    <!-- 頂部標題、關卡進度與存檔按鈕 -->
+    <header class="bg-[#FFFDF8] border-2 border-[#BFD1B8] rounded-2xl px-3.5 py-2.5 sm:px-4 shadow-sm flex flex-col gap-2">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <span class="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-[#DFEDE0] border-2 border-[#8AB081] text-2xl font-black text-[#23533A]" aria-hidden="true">
+            文
+          </span>
+          <div>
+            <h1 class="text-xl sm:text-2xl font-black text-[#18281E] leading-tight">
+              成語消消樂
+            </h1>
+            <p class="text-xs sm:text-sm font-bold text-[#3B5244]">
+              不計時・橫向或直向滑動連 4 字湊成語
+            </p>
+          </div>
         </div>
-        <span id="headerTitle" class="text-xs sm:text-sm tracking-wider font-semibold truncate">放假無聊 · 終端機</span>
+
+        <div class="flex items-center gap-2 flex-wrap">
+          <button
+            id="btn-rules"
+            type="button"
+            class="elder-btn px-3.5 py-2 rounded-xl bg-[#DFEDE0] hover:bg-[#CCE3CE] text-[#163726] border-2 border-[#7CA272] shadow-[0_3px_0_#7CA272] text-sm sm:text-base font-black"
+          >
+            📖 玩法說明
+          </button>
+          <button
+            id="btn-save-load"
+            type="button"
+            class="elder-btn px-3.5 py-2 rounded-xl bg-[#FFF4D2] hover:bg-[#FDE7A6] text-[#78350F] border-2 border-[#C8993A] shadow-[0_3px_0_#C8993A] text-sm sm:text-base font-black"
+          >
+            💾 存檔 / 讀檔
+          </button>
+        </div>
       </div>
 
-      <div class="flex items-center gap-2 shrink-0">
-        <button
-          type="button"
-          id="quickHintBtn"
-          class="text-xs px-2.5 py-1 rounded-full bg-[#0d2215] hover:bg-[#163823] text-[#8ef0b0] border border-[#2a6341] transition cursor-pointer"
-          title="查看目前任務提示"
-        >
-          提示
-        </button>
-        <div
-          id="taskBadge"
-          class="bg-[#0f2a18] border border-[#2e6d48] px-3 py-1 rounded-full text-xs font-semibold text-[#a0f0c0] whitespace-nowrap"
-        >
-          任務 1 / 60
+      <!-- 關卡、本關進度、總得分列 -->
+      <div class="grid grid-cols-3 gap-2 pt-1.5 border-t border-[#E3ECE0] text-center">
+        <div class="bg-[#F4F9F2] border border-[#C6D5C0] rounded-xl py-1.5 px-2">
+          <div class="text-xs font-bold text-[#3B5244]">目前關卡</div>
+          <div id="level-display" class="text-sm sm:text-base font-black text-[#23533A]">第 1 / 520 關</div>
         </div>
+        <div class="bg-[#FFF9E8] border border-[#E5C97B] rounded-xl py-1.5 px-2">
+          <div class="text-xs font-bold text-[#78350F]">本關進度（最多12詞）</div>
+          <div id="progress-display" class="text-sm sm:text-base font-black text-[#92400E]">0 / 3 詞</div>
+        </div>
+        <div class="bg-[#F4F9F2] border border-[#C6D5C0] rounded-xl py-1.5 px-2">
+          <div class="text-xs font-bold text-[#3B5244]">總得分</div>
+          <div id="score-display" class="text-sm sm:text-base font-black text-[#18281E]">0 分</div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-1 text-xs sm:text-sm font-black text-[#23533A]">
+        <span id="save-status-text">✅ 已自動儲存進度</span>
+        <span id="highest-level-text" class="text-[#3B5244]">最高解鎖：第 1 關</span>
       </div>
     </header>
 
-    <!-- 終端機輸出區 -->
+    <!-- 每次消除成語時顯示的簡單白話解釋看板 -->
     <section
-      id="terminalBody"
-      class="terminal-scroll crt-scanlines flex-1 px-4 sm:px-6 py-4 overflow-y-auto bg-[#070b07] text-sm sm:text-[15px] space-y-1"
+      id="explanation-banner"
       aria-live="polite"
-      aria-label="終端機訊息紀錄"
-    ></section>
-
-    <!-- 內嵌重置確認條（取代瀏覽器原生 confirm） -->
-    <div
-      id="confirmResetBar"
-      class="hidden bg-[#1b1409] border-t border-[#7a5220] px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-[#ffd18c] shrink-0"
+      class="bg-[#FFFDF8] border-2 border-[#8BAE81] rounded-2xl px-3.5 py-2.5 sm:px-4 shadow-sm"
     >
-      <span>⚠ 確定要重置全部 60 關存檔並從第一天重新開始嗎？</span>
+      <div class="flex items-center justify-between gap-2">
+        <span id="explanation-badge" class="inline-block text-xs sm:text-sm font-black px-2.5 py-0.5 rounded-full bg-[#DFEDE0] text-[#163726]">
+          成語解釋
+        </span>
+        <span id="selected-preview" class="text-xs sm:text-base font-black text-[#B45309]">
+          橫向／直向滑動 4 字
+        </span>
+      </div>
+      <div id="explanation-idiom" class="text-base sm:text-lg font-black text-[#18281E] mt-1 leading-snug">
+        觀察文字可組成哪些成語，水平或垂直滑動選中 4 個字！
+      </div>
+      <p id="explanation-meaning" class="text-xs sm:text-sm font-bold text-[#3B5244] leading-snug mt-0.5">
+        依成語順序滑動後若能組成成語會自動消除，上方方塊會掉落補齊；每關最多消 12 個詞即可過關，沒有時間限制！
+      </p>
+    </section>
+
+    <!-- 棋盤大小與關卡切換列 -->
+    <div class="flex flex-wrap items-center justify-between gap-2 bg-[#F2F8EF] border-2 border-[#C2D3BC] rounded-xl px-3 py-2">
       <div class="flex items-center gap-2">
+        <span class="text-sm sm:text-base font-black text-[#23533A]">棋盤：</span>
         <button
+          id="btn-grid-5x5"
           type="button"
-          id="confirmResetYes"
-          class="px-3 py-1 rounded-lg bg-[#7a2e2e] hover:bg-[#993838] text-white font-semibold transition cursor-pointer"
+          class="elder-btn px-3.5 py-1.5 rounded-lg text-sm sm:text-base font-black border-2 bg-[#23533A] text-white border-[#163726] shadow-[0_3px_0_#163726]"
         >
-          確定重置
+          5 × 5
         </button>
         <button
+          id="btn-grid-6x6"
           type="button"
-          id="confirmResetNo"
-          class="px-3 py-1 rounded-lg bg-[#1d3324] hover:bg-[#284732] text-[#b7f0d0] border border-[#3a6e4c] transition cursor-pointer"
+          class="elder-btn px-3.5 py-1.5 rounded-lg text-sm sm:text-base font-black border-2 bg-[#FFFFFF] text-[#18281E] border-[#96B38C] shadow-[0_3px_0_#96B38C]"
         >
-          取消
+          6 × 6
+        </button>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button
+          id="btn-prev-level"
+          type="button"
+          class="elder-btn px-3.5 py-1.5 rounded-lg text-sm sm:text-base font-black border-2 bg-[#FFFFFF] text-[#18281E] border-[#96B38C] shadow-[0_3px_0_#96B38C]"
+        >
+          上一關
+        </button>
+        <button
+          id="btn-next-level"
+          type="button"
+          class="elder-btn px-3.5 py-1.5 rounded-lg text-sm sm:text-base font-black border-2 bg-[#FFFFFF] text-[#18281E] border-[#96B38C] shadow-[0_3px_0_#96B38C]"
+        >
+          下一關
         </button>
       </div>
     </div>
 
-    <!-- 指令輸入列 -->
-    <form
-      id="cmdForm"
-      class="flex items-center bg-[#060a06] px-3 sm:px-4 py-2.5 border-t border-[#1f4a2c] shrink-0 gap-2"
-      autocomplete="off"
-    >
-      <label
-        id="promptLabel"
-        for="cmdInput"
-        class="text-[#5eff9b] font-bold text-xs sm:text-sm whitespace-nowrap select-none drop-shadow-[0_0_6px_rgba(0,255,157,0.5)]"
-      >
-        guest@放假中:~$
-      </label>
-      <input
-        type="text"
-        id="cmdInput"
-        spellcheck="false"
-        placeholder="輸入指令（例如 help、restart、save）..."
-        aria-label="輸入終端機指令"
-        class="flex-1 min-w-0 bg-transparent border-none outline-none text-[#e0ffe8] placeholder-[#2e6d48] placeholder:italic text-sm sm:text-[15px] caret-[#5eff9b]"
-        autofocus
-      />
+    <!-- 漢字方塊遊戲主棋盤 -->
+    <div id="board-frame">
+      <div
+        id="board"
+        role="grid"
+        aria-label="成語漢字方塊盤面"
+      ></div>
+    </div>
+
+    <!-- 底部輔助功能按鈕（間距寬大，防誤觸） -->
+    <footer class="grid grid-cols-3 gap-3 pt-1 pb-2">
       <button
-        type="submit"
-        id="submitCmdBtn"
-        class="px-3 py-1.5 rounded-lg bg-[#12291a] hover:bg-[#1b3d27] active:scale-[0.98] text-[#7dffb0] border border-[#2b6642] text-xs sm:text-sm font-semibold transition shrink-0 cursor-pointer"
+        id="btn-hint"
+        type="button"
+        class="elder-btn min-h-[56px] px-2 py-2.5 rounded-2xl bg-[#FDE68A] hover:bg-[#FCD34D] text-[#78350F] border-2 border-[#B45309] shadow-[0_4px_0_#B45309] text-lg sm:text-xl font-black flex items-center justify-center gap-1.5"
       >
-        執行
+        <span aria-hidden="true">💡</span>
+        <span>提示</span>
       </button>
-    </form>
 
-    <!-- 底部狀態列 -->
-    <footer class="bg-[#0f1a12] px-4 sm:px-5 py-1.5 text-xs text-[#54946c] border-t border-[#1f4a2c] flex flex-wrap items-center justify-between gap-2 shrink-0">
-      <span id="statusLeft">⚡ 等待指令</span>
-      <span id="statusRight">存檔：未載入</span>
+      <button
+        id="btn-clear-selection"
+        type="button"
+        class="elder-btn min-h-[56px] px-2 py-2.5 rounded-2xl bg-[#FFFFFF] hover:bg-[#F3F8F1] text-[#18281E] border-2 border-[#8AA780] shadow-[0_4px_0_#8AA780] text-lg sm:text-xl font-black flex items-center justify-center gap-1.5"
+      >
+        <span aria-hidden="true">↩️</span>
+        <span>清除滑軌</span>
+      </button>
+
+      <button
+        id="btn-restart"
+        type="button"
+        class="elder-btn min-h-[56px] px-2 py-2.5 rounded-2xl bg-[#23533A] hover:bg-[#1B422E] text-white border-2 border-[#163726] shadow-[0_4px_0_#163726] text-lg sm:text-xl font-black flex items-center justify-center gap-1.5"
+      >
+        <span aria-hidden="true">🔄</span>
+        <span>重新開始</span>
+      </button>
     </footer>
-  </main>
+  </div>
 
-  <!-- 破關獎勵彈窗 -->
+  <!-- 過關慶祝視窗 -->
   <div
-    id="rewardOverlay"
-    class="fixed inset-0 bg-black/85 hidden items-center justify-center flex-col z-50 backdrop-blur-sm p-4"
+    id="level-complete-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 px-4 py-6 overflow-y-auto"
     role="dialog"
     aria-modal="true"
-    aria-labelledby="rewardTitle"
+    aria-labelledby="complete-modal-title"
   >
-    <div class="reward-card-glow bg-gradient-to-br from-[#1a2e20] to-[#09120b] border-2 border-[#f0d47a] rounded-3xl px-6 sm:px-12 py-8 sm:py-10 text-center max-w-md w-full">
-      <h2
-        id="rewardTitle"
-        class="text-2xl sm:text-3xl font-bold tracking-[0.2em] text-[#fae66b] drop-shadow-[0_0_16px_rgba(255,217,102,0.85)] mb-3"
-      >
-        已成功挑戰
+    <div class="w-full max-w-md bg-[#FFFDF8] border-4 border-[#23533A] rounded-3xl p-5 sm:p-6 shadow-2xl text-center my-auto">
+      <div class="text-5xl mb-2" aria-hidden="true">🎉</div>
+      <h2 id="complete-modal-title" class="text-2xl sm:text-3xl font-black text-[#18281E]">
+        太棒了！順利過關囉！
       </h2>
-      <div class="text-5xl sm:text-6xl my-4 drop-shadow-[0_0_14px_gold] tracking-wider">
-        🎫 白金券 × 1
-      </div>
-      <p class="text-sm sm:text-base text-[#d4f0d4] my-1.5">憑此券，可兌換一次</p>
-      <p class="text-lg sm:text-xl font-semibold text-[#fae66b] tracking-wider my-2">
-        「有人陪你玩一整天」
+      <p id="complete-modal-subtitle" class="text-lg font-bold text-[#23533A] mt-1.5">
+        已完成第 1 關挑戰
       </p>
+      <div id="complete-learned-list" class="mt-3 bg-[#F3F8F1] border-2 border-[#C2D3BC] rounded-2xl p-3 text-left space-y-2 max-h-48 overflow-y-auto"></div>
       <button
+        id="btn-next-level-modal"
         type="button"
-        id="closeRewardBtn"
-        class="mt-6 bg-[#1f4a2c] hover:bg-[#2e6d48] active:scale-[0.98] border-2 border-[#b3ffcf] text-[#b3ffcf] hover:text-white px-7 py-2.5 text-sm sm:text-base rounded-full font-bold tracking-widest transition cursor-pointer shadow-[0_0_18px_rgba(158,255,176,0.25)]"
+        class="elder-btn mt-4 w-full min-h-[58px] rounded-2xl bg-[#23533A] hover:bg-[#1B422E] text-white border-2 border-[#163726] shadow-[0_4px_0_#163726] text-xl sm:text-2xl font-black"
       >
-        收下白金券
+        前往下一關 ➡️
       </button>
     </div>
   </div>
 
+  <!-- 遊戲玩法說明視窗 -->
+  <div
+    id="rules-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 px-4 py-6 overflow-y-auto"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="rules-modal-title"
+  >
+    <div class="w-full max-w-xl bg-[#FFFDF8] border-4 border-[#23533A] rounded-3xl p-5 sm:p-6 shadow-2xl my-auto">
+      <div class="flex items-center justify-between gap-2 border-b-2 border-[#DCE7D7] pb-3">
+        <h2 id="rules-modal-title" class="text-2xl sm:text-3xl font-black text-[#18281E]">
+          📖 遊戲玩法：
+        </h2>
+        <button
+          id="btn-close-rules-top"
+          type="button"
+          class="elder-btn px-3.5 py-1.5 rounded-xl bg-[#DFEDE0] text-[#163726] border-2 border-[#7CA272] text-base sm:text-lg font-black"
+        >
+          ✕ 關閉
+        </button>
+      </div>
+
+      <div class="mt-3.5 space-y-2.5 text-base sm:text-xl font-bold text-[#18281E] leading-relaxed">
+        <div class="bg-[#FBF7EE] border-2 border-[#E5D7B5] rounded-2xl p-3">
+          －遊戲開始後，觀察文字可組成哪些成語，按照可組成的成語順序依次水平或垂直滑動選中文字。
+        </div>
+        <div class="bg-[#F3F8F1] border-2 border-[#C2D3BC] rounded-2xl p-3">
+          －被選中的文字若能依次組合成成語，則會自動消失。被選中的成語消失後，其上方的方塊會隨之下落。
+        </div>
+        <div class="bg-[#FBF7EE] border-2 border-[#E5D7B5] rounded-2xl p-3">
+          －觀察那些方塊上的文字可組成成語，並進行預設，可幫助你更快消除方塊通關關卡哦。
+        </div>
+        <div class="bg-[#F3F8F1] border-2 border-[#C2D3BC] rounded-2xl p-3">
+          －遊戲中遇到不熟悉的成語還可通過成語解釋學習，提高成語學習效率。
+        </div>
+      </div>
+
+      <p class="mt-3.5 text-sm sm:text-base font-black text-[#23533A]">
+        💡 每關最多只需消除 12 個詞就能過關，且沒有時間限制，可以慢慢想、慢慢玩！
+      </p>
+
+      <button
+        id="btn-close-rules-bottom"
+        type="button"
+        class="elder-btn mt-4 w-full min-h-[56px] rounded-2xl bg-[#23533A] hover:bg-[#1B422E] text-white border-2 border-[#163726] shadow-[0_4px_0_#163726] text-xl font-black"
+      >
+        我知道了，開始玩！ 👍
+      </button>
+    </div>
+  </div>
+
+  <!-- 存檔 / 讀檔視窗 -->
+  <div
+    id="save-load-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 px-4 py-6 overflow-y-auto"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="save-modal-title"
+  >
+    <div class="w-full max-w-xl bg-[#FFFDF8] border-4 border-[#23533A] rounded-3xl p-5 sm:p-6 shadow-2xl my-auto">
+      <div class="flex items-center justify-between gap-2 border-b-2 border-[#DCE7D7] pb-3">
+        <h2 id="save-modal-title" class="text-2xl sm:text-3xl font-black text-[#18281E]">
+          💾 存檔 / 讀檔管理
+        </h2>
+        <button
+          id="btn-close-save-modal"
+          type="button"
+          class="elder-btn px-3.5 py-1.5 rounded-xl bg-[#DFEDE0] text-[#163726] border-2 border-[#7CA272] text-base sm:text-lg font-black"
+        >
+          ✕ 關閉
+        </button>
+      </div>
+
+      <div class="mt-3.5 bg-[#F3F8F1] border-2 border-[#C2D3BC] rounded-2xl p-3 text-base sm:text-lg font-bold text-[#18281E] space-y-1">
+        <div id="save-summary-1">目前進度：第 1 關（最高解鎖第 1 關・5×5）</div>
+        <div id="save-summary-2">總得分：0 分 ・ 已學成語：0 個</div>
+        <div id="save-summary-3" class="text-sm sm:text-base text-[#23533A]">自動存檔已啟用</div>
+      </div>
+
+      <div
+        id="save-modal-feedback"
+        role="status"
+        aria-live="polite"
+        class="hidden mt-3 bg-[#FFF4D2] border-2 border-[#C8993A] text-[#78350F] rounded-2xl px-3.5 py-2.5 text-base font-black"
+      ></div>
+
+      <div class="mt-3.5 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <button
+          id="btn-manual-save"
+          type="button"
+          class="elder-btn min-h-[54px] px-4 py-2 rounded-2xl bg-[#23533A] hover:bg-[#1B422E] text-white border-2 border-[#163726] shadow-[0_4px_0_#163726] text-lg font-black"
+        >
+          💾 立即手動存檔
+        </button>
+        <button
+          id="btn-load-checkpoint"
+          type="button"
+          class="elder-btn min-h-[54px] px-4 py-2 rounded-2xl bg-[#FDE68A] hover:bg-[#FCD34D] text-[#78350F] border-2 border-[#B45309] shadow-[0_4px_0_#B45309] text-lg font-black"
+        >
+          📂 讀取已存進度
+        </button>
+      </div>
+
+      <div class="mt-3.5 bg-[#FBF7EE] border-2 border-[#E5D7B5] rounded-2xl p-3 space-y-2">
+        <div class="text-base font-black text-[#18281E]">📋 備份文字（可複製保存或貼上還原）</div>
+        <textarea
+          id="save-backup-textarea"
+          rows="3"
+          placeholder="點「匯出並複製備份」產生存檔文字，或貼上先前複製的存檔文字再點「匯入還原存檔」..."
+          class="w-full rounded-xl border-2 border-[#B9C9B2] bg-white p-2 text-sm font-bold text-[#18281E] focus:outline-none focus:border-[#23533A]"
+        ></textarea>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <button
+            id="btn-export-save"
+            type="button"
+            class="elder-btn min-h-[48px] px-3 py-1.5 rounded-xl bg-[#DFEDE0] hover:bg-[#CCE3CE] text-[#163726] border-2 border-[#7CA272] text-base font-black"
+          >
+            📤 匯出並複製備份
+          </button>
+          <button
+            id="btn-import-save"
+            type="button"
+            class="elder-btn min-h-[48px] px-3 py-1.5 rounded-xl bg-[#FFFFFF] hover:bg-[#F3F8F1] text-[#18281E] border-2 border-[#8AA780] text-base font-black"
+          >
+            📥 匯入還原存檔
+          </button>
+        </div>
+      </div>
+
+      <div class="mt-3.5 pt-3 border-t-2 border-[#DCE7D7]">
+        <div id="reset-confirm-panel" class="hidden bg-[#FEF2F2] border-2 border-[#DC2626] rounded-2xl p-3 mb-2">
+          <p class="text-base font-black text-[#991B1B]">
+            ⚠️ 確定要清除所有存檔，從第 1 關重新開始嗎？
+          </p>
+          <div class="mt-2 grid grid-cols-2 gap-2">
+            <button
+              id="btn-confirm-reset"
+              type="button"
+              class="elder-btn min-h-[46px] rounded-xl bg-[#DC2626] text-white border-2 border-[#7F1D1D] text-base font-black"
+            >
+              確定清除重來
+            </button>
+            <button
+              id="btn-cancel-reset"
+              type="button"
+              class="elder-btn min-h-[46px] rounded-xl bg-white text-[#18281E] border-2 border-[#9CA3AF] text-base font-black"
+            >
+              取消保留
+            </button>
+          </div>
+        </div>
+
+        <button
+          id="btn-request-reset"
+          type="button"
+          class="elder-btn w-full min-h-[48px] px-4 py-1.5 rounded-2xl bg-[#FFFFFF] hover:bg-[#FEE2E2] text-[#991B1B] border-2 border-[#FCA5A5] text-base font-black"
+        >
+          🗑️ 重置所有存檔進度
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script>
-    (function () {
-      "use strict";
+    const RAW_IDIOM_BANK = [
+      { word: "畫蛇添足", meaning: "比喻做了多餘的事，反而把原本好的事情弄壞了。" },
+      { word: "亡羊補牢", meaning: "出了問題以後趕緊想辦法補救，雖然晚了一點但還來得及。" },
+      { word: "守株待兔", meaning: "只靠運氣或死守老經驗，不肯主動努力做事。" },
+      { word: "井底之蛙", meaning: "比喻見識很少、眼界狹窄的人。" },
+      { word: "對牛彈琴", meaning: "跟聽不懂的人講道理，白費力氣、沒有用。" },
+      { word: "掩耳盜鈴", meaning: "自己騙自己，以為遮住耳朵別人就聽不見。" },
+      { word: "刻舟求劍", meaning: "不知道環境已經改變，還死守著舊方法做事。" },
+      { word: "狐假虎威", meaning: "借著別人的權勢或力量來嚇唬人。" },
+      { word: "杯弓蛇影", meaning: "自己嚇自己，把假的事情當成真的害怕。" },
+      { word: "葉公好龍", meaning: "口頭上說很喜歡，但真正見到了卻很害怕。" },
+      { word: "愚公移山", meaning: "只要有恆心、不怕困難堅持下去，一定能把難事做好。" },
+      { word: "精衛填海", meaning: "形容意志堅定，不怕困難努力到底的精神。" },
+      { word: "臥薪嘗膽", meaning: "為了達成目標，提醒自己不要忘記教訓、刻苦努力。" },
+      { word: "懸樑刺股", meaning: "形容讀書或學習非常用功、勤奮不懈。" },
+      { word: "聞雞起舞", meaning: "聽到公雞叫就起床練功或做事，形容勤奮及時。" },
+      { word: "鐵杵成針", meaning: "只要有耐心與毅力，再難的事也能成功。" },
+      { word: "水滴石穿", meaning: "水滴久了也能把石頭滴穿，比喻持之以恆就會成功。" },
+      { word: "百折不撓", meaning: "遇到很多挫折也不低頭、不放棄。" },
+      { word: "一舉兩得", meaning: "做一件事情，同時得到兩種好處。" },
+      { word: "事半功倍", meaning: "花費較少的力氣，卻得到很大的成效。" },
+      { word: "一箭雙鵰", meaning: "射出一支箭就打中兩隻鳥，比喻一舉獲得雙重收穫。" },
+      { word: "溫故知新", meaning: "溫習舊知識，又能從中領悟新的道理。" },
+      { word: "舉一反三", meaning: "知道一件事情，就能推想了解其他類似的事情。" },
+      { word: "教學相長", meaning: "教導別人的同時，自己也跟著學到許多東西。" },
+      { word: "集思廣益", meaning: "集中大家的想法與智慧，讓事情做得更好。" },
+      { word: "眾志成城", meaning: "大家團結一心，力量就像城牆一樣堅固。" },
+      { word: "同舟共濟", meaning: "搭同一條船過河，比喻在困難時互相幫忙、共度難關。" },
+      { word: "雪中送炭", meaning: "在別人最需要幫忙或最困難的時候給予協助。" },
+      { word: "錦上添花", meaning: "原本已經很好了，再加上美好的事物，更好上加好。" },
+      { word: "助人為樂", meaning: "幫助別人是一件讓人感到開心、歡喜的事。" },
+      { word: "飲水思源", meaning: "喝水想到水源，比喻享受好處時不忘記本源與恩人。" },
+      { word: "知恩圖報", meaning: "知道別人對自己的恩情，並且想辦法回報。" },
+      { word: "尊師重道", meaning: "尊重老師，重視做人處事的道理。" },
+      { word: "和氣生財", meaning: "待人和氣、家庭和睦，好運與福氣自然來。" },
+      { word: "家和萬事興", meaning: "家裡和樂融洽，什麼事情都能順利興旺。" },
+      { word: "心平氣和", meaning: "心情平靜、態度溫和，不急躁也不生氣。" },
+      { word: "眉開眼笑", meaning: "眉毛舒展、眼睛笑瞇瞇，形容非常高興的樣子。" },
+      { word: "喜出望外", meaning: "遇到意想不到的好事，高興得超出原本的希望。" },
+      { word: "歡天喜地", meaning: "形容非常高興、開心的樣子。" },
+      { word: "笑逐顏開", meaning: "臉上帶著笑容，心情非常愉快。" },
+      { word: "春風化雨", meaning: "像春風吹拂與雨水滋潤一樣，老師循循善誘地教導。" },
+      { word: "風調雨順", meaning: "天氣適宜、雨水及時，農作物長得好，五穀豐收。" },
+      { word: "國泰民安", meaning: "國家安定繁榮，老百姓生活平安快樂。" },
+      { word: "安居樂業", meaning: "生活安定、工作順利，大家都能快樂過日子。" },
+      { word: "花開富貴", meaning: "花朵盛開、富貴吉祥，常用來祝福好運與好日子。" },
+      { word: "龍馬精神", meaning: "像龍和馬一樣有精神，形容老年人身體健康、活力充沛。" },
+      { word: "福壽雙全", meaning: "既有福氣又長壽，是最圓滿的祝福。" },
+      { word: "健康長壽", meaning: "身體健康、活得長久平安。" },
+      { word: "神采奕奕", meaning: "精神飽滿、容光煥發、看起來很有活力。" },
+      { word: "老當益壯", meaning: "年紀雖然大了，但精神與志氣反而更加旺盛。" },
+      { word: "鶴髮童顏", meaning: "白髮卻有著像小孩一樣紅潤的臉色，形容老人健康長壽。" },
+      { word: "步步高昇", meaning: "形容事業、學業或運勢一步步往上提升。" },
+      { word: "心想事成", meaning: "心裡所希望的事情都能順利實現。" },
+      { word: "萬事如意", meaning: "所有的事情都能照著心意順利發展。" },
+      { word: "大吉大利", meaning: "非常吉祥、順利，充滿好兆頭。" },
+      { word: "開門見山", meaning: "說話做事直接切入重點，不拐彎抹角。" },
+      { word: "一帆風順", meaning: "船行順風，比喻做事非常順利、沒有阻礙。" },
+      { word: "馬到成功", meaning: "一出發就很快取得成功，形容事情進展順利。" },
+      { word: "名列前茅", meaning: "考試或比賽的成績排在前面，表現很優秀。" },
+      { word: "出類拔萃", meaning: "才能與表現超出一般人，非常傑出。" },
+      { word: "聰明伶俐", meaning: "頭腦靈活、反應快又乖巧懂事。" },
+      { word: "勤勞樸實", meaning: "做事勤快、生活簡樸踏實。" },
+      { word: "腳踏實地", meaning: "做事實在、不浮誇、一步一腳印。" },
+      { word: "實事求是", meaning: "從實際情況出發，認真求證真實的道理。" },
+      { word: "言出必行", meaning: "說出口的話一定做到，非常有信用。" },
+      { word: "一言九鼎", meaning: "說話算話，份量很重、讓人信賴。" },
+      { word: "光明磊落", meaning: "心地坦蕩、行為正大，沒有見不得人的事。" },
+      { word: "問心無愧", meaning: "捫心自問沒有做虧心事，心裡很踏實。" },
+      { word: "海納百川", meaning: "大海能容納許多江河的水，比喻心胸寬大、能包容各種意見。" },
+      { word: "寬宏大量", meaning: "心胸寬大，能原諒別人的過錯。" },
+      { word: "禮尚往來", meaning: "送禮或待人接物講究有來有往、互相尊重。" },
+      { word: "賓至如歸", meaning: "招待客人非常親切周到，讓客人像回到自己家一樣。" },
+      { word: "情深意重", meaning: "感情深厚、情意非常重。" },
+      { word: "形影不離", meaning: "像身影和身體一樣分不開，形容感情非常好、常在一起。" },
+      { word: "青梅竹馬", meaning: "從小一起長大的好朋友或青少年的玩伴。" },
+      { word: "耳濡目染", meaning: "耳朵常聽、眼睛常看，不知不覺受到影響並學會。" },
+      { word: "目不轉睛", meaning: "眼珠一動也不動地看著，形容非常專心。" },
+      { word: "聚精會神", meaning: "集中精神、專心一致地做一件事。" },
+      { word: "全神貫注", meaning: "把全部精神都集中在某件事上。" },
+      { word: "小心翼翼", meaning: "舉動非常謹慎、小心，不敢有一點疏忽。" },
+      { word: "井然有序", meaning: "整齊有條理，一點也不混亂。" },
+      { word: "有條不紊", meaning: "事情處理得很有條理、次序分明。" },
+      { word: "錯落有致", meaning: "高低遠近搭配得很有美感與層次。" },
+      { word: "五彩繽紛", meaning: "顏色很多、非常鮮豔好看。" },
+      { word: "琳瑯滿目", meaning: "擺滿了許多好看、珍貴的東西，讓人看不過來。" },
+      { word: "美不勝收", meaning: "美好的景色或事物太多，讓人看不完。" },
+      { word: "湖光山色", meaning: "湖水的光影與山上的景色，形容風景優美。" },
+      { word: "鳥語花香", meaning: "鳥兒歌唱、花朵飄香，形容春天或美好的自然景色。" },
+      { word: "秋高氣爽", meaning: "秋天空氣清新、天氣涼爽晴朗。" },
+      { word: "銀裝素裹", meaning: "下雪後大地一片銀白，像穿了白色的外衣。" },
+      { word: "日積月累", meaning: "一天天、一月月慢慢累積起來。" },
+      { word: "循序漸進", meaning: "按照一定的次序與步驟慢慢前進，不躁進。" },
+      { word: "水到渠成", meaning: "水流到的地方自然形成水渠，比喻條件成熟事情自然成功。" },
+      { word: "瓜熟蒂落", meaning: "瓜熟了果蒂自然脫落，比喻時機到了事情自然完成。" },
+      { word: "自力更生", meaning: "依靠自己的力量努力生活與建設。" },
+      { word: "豐衣足食", meaning: "穿的暖、吃的飽，形容生活富裕安穩。" },
+      { word: "無憂無慮", meaning: "沒有煩惱、沒有憂愁，心情輕鬆自在。" },
+      { word: "自由自在", meaning: "不受拘束、行動與心情都很輕鬆。" },
+      { word: "心曠神怡", meaning: "心境開闊、精神愉快，看到好風景時的心情。" },
+      { word: "豁然開朗", meaning: "原本想不通或心情悶，突然想通、變得開朗明亮。" },
+      { word: "柳暗花明", meaning: "在困境或煩惱中突然出現轉機與新希望。" },
+      { word: "絕處逢生", meaning: "到了沒有出路的危急時刻，卻突然找到生機。" },
+      { word: "逢凶化吉", meaning: "遇到不好的事情或危險，最後都能平安化險為夷。" },
+      { word: "化險為夷", meaning: "把危險的情況變成平安無事。" },
+      { word: "轉危為安", meaning: "從危險的狀態轉變為平安。" },
+      { word: "居安思危", meaning: "在平安順利的時候，也要想到可能發生的危險並預作準備。" },
+      { word: "防患未然", meaning: "在災禍或問題還沒發生之前就先預防。" },
+      { word: "三思而行", meaning: "做事前先仔細想清楚再行動。" },
+      { word: "深思熟慮", meaning: "經過深入思考與仔細斟酌。" },
+      { word: "明察秋毫", meaning: "連最細微的事情都能看得很清楚，形容觀察敏銳。" },
+      { word: "一目了然", meaning: "看一眼就完全明白、清楚。" },
+      { word: "如願以償", meaning: "心願得到滿足，事情如願達成。" },
+      { word: "功德圓滿", meaning: "好事或任務順利完成，沒有遺憾。" },
+      { word: "一鳴驚人", meaning: "平時沒有特別表現，一出手就做出令人驚訝的好成績。" },
+      { word: "一石二鳥", meaning: "做一件事同時達到兩個目的。" },
+      { word: "一諾千金", meaning: "答應別人的事一定做到，形容非常守信。" },
+      { word: "一視同仁", meaning: "對待每個人都一樣公平，沒有偏私。" },
+      { word: "一絲不苟", meaning: "做事非常認真仔細，連小地方也不馬虎。" },
+      { word: "一心一意", meaning: "心思專一，全心全意投入。" },
+      { word: "一路順風", meaning: "祝人旅途平安順利。" },
+      { word: "一飛沖天", meaning: "比喻突然之間取得很大的成就或進步。" },
+      { word: "一團和氣", meaning: "氣氛和睦融洽，大家相處愉快。" },
+      { word: "一望無際", meaning: "一眼看去沒有邊際，形容非常寬廣。" },
+      { word: "一清二楚", meaning: "非常清楚明白，沒有模糊的地方。" },
+      { word: "一表人才", meaning: "形容人的外貌端正、儀態出眾。" },
+      { word: "一見如故", meaning: "第一次見面就像老朋友一樣投合。" },
+      { word: "一針見血", meaning: "說話或寫作直接指出重點，切中要害。" },
+      { word: "一語道破", meaning: "一句話就說出事情的重點或真相。" },
+      { word: "一敗塗地", meaning: "失敗得非常慘，無法收拾。" },
+      { word: "一籌莫展", meaning: "一點辦法都想不出來，不知如何是好。" },
+      { word: "一無所獲", meaning: "什麼收穫都沒有。" },
+      { word: "一無所有", meaning: "什麼都沒有，形容非常貧困或空無所有。" },
+      { word: "一乾二淨", meaning: "形容非常乾淨，或事情處理得徹底。" },
+      { word: "三心二意", meaning: "心意不專、猶豫不定，不能專心一致。" },
+      { word: "三言兩語", meaning: "用很少的話就表達清楚。" },
+      { word: "三番兩次", meaning: "一次又一次，屢次。" },
+      { word: "四面八方", meaning: "各個方向、各地。" },
+      { word: "四通八達", meaning: "道路通往各處，交通非常方便。" },
+      { word: "五光十色", meaning: "色彩鮮豔豐富，景象熱鬧。" },
+      { word: "五花八門", meaning: "種類繁多、變化多端。" },
+      { word: "七上八下", meaning: "心裡忐忑不安、慌張不定。" },
+      { word: "八面玲瓏", meaning: "形容人處事圓滑，各方面都應付得很好。" },
+      { word: "九牛一毛", meaning: "比喻極大數量中的極少部分。" },
+      { word: "十全十美", meaning: "非常完美，沒有缺點。" },
+      { word: "百發百中", meaning: "每次都能命中目標，形容準確率極高。" },
+      { word: "百戰百勝", meaning: "每次作戰都能勝利，形容非常強大。" },
+      { word: "千辛萬苦", meaning: "形容經歷很多艱難辛苦。" },
+      { word: "千鈞一髮", meaning: "形容情勢非常危急。" },
+      { word: "千變萬化", meaning: "變化非常多，難以預測。" },
+      { word: "萬紫千紅", meaning: "形容花朵色彩鮮豔，也比喻事物豐富多彩。" },
+      { word: "萬眾一心", meaning: "大家團結一致，同心協力。" },
+      { word: "事倍功半", meaning: "花了很多力氣，成果卻很少。" },
+      { word: "事半功成", meaning: "做事順利，很快就能完成。" },
+      { word: "精益求精", meaning: "已經很好了，還要求更好。" },
+      { word: "力爭上游", meaning: "努力爭取進步，不落人後。" },
+      { word: "力挽狂瀾", meaning: "盡力挽回危急的局面。" },
+      { word: "力不從心", meaning: "心裡想做，但力量或能力不足。" },
+      { word: "全力以赴", meaning: "投入全部力量去做。" },
+      { word: "全心全力", meaning: "用盡全部心力去做事。" },
+      { word: "竭盡所能", meaning: "用盡自己所有的能力。" },
+      { word: "盡心盡力", meaning: "非常用心、非常努力地做事。" },
+      { word: "有始有終", meaning: "做事從頭到尾都能堅持完成。" },
+      { word: "善始善終", meaning: "事情開始得好，也結束得好。" },
+      { word: "貫徹始終", meaning: "從開始到最後都堅持同一目標。" },
+      { word: "持之以恆", meaning: "長久堅持下去，不半途而廢。" },
+      { word: "鍥而不捨", meaning: "不斷努力，堅持到底不放棄。" },
+      { word: "堅持不懈", meaning: "持續努力，不鬆懈。" },
+      { word: "再接再厲", meaning: "繼續努力，再接下去爭取更好表現。" },
+      { word: "力爭到底", meaning: "努力堅持到最後。" },
+      { word: "發憤圖強", meaning: "下定決心努力向上，力求強大。" },
+      { word: "奮發向上", meaning: "振作精神，努力求進步。" },
+      { word: "自強不息", meaning: "自己努力向上，永不懈怠。" },
+      { word: "力學不倦", meaning: "努力學習，不知疲倦。" },
+      { word: "好學不倦", meaning: "喜歡學習，且不知疲倦。" },
+      { word: "孜孜不倦", meaning: "勤勉努力，不知疲倦。" },
+      { word: "手不釋卷", meaning: "書本不離手，形容非常勤學。" },
+      { word: "廢寢忘食", meaning: "忘了睡覺和吃飯，形容非常專心努力。" },
+      { word: "夙夜匪懈", meaning: "從早到晚都不懈怠，形容非常勤奮。" },
+      { word: "夙興夜寐", meaning: "早起晚睡，形容非常勤勞。" },
+      { word: "披星戴月", meaning: "形容早出晚歸，非常辛勞。" },
+      { word: "櫛風沐雨", meaning: "形容在外奔波，非常辛苦。" },
+      { word: "含辛茹苦", meaning: "忍受辛苦，努力生活或養育。" },
+      { word: "吃苦耐勞", meaning: "能忍受辛苦，勤勞工作。" },
+      { word: "任勞任怨", meaning: "承擔勞苦工作，也不抱怨。" },
+      { word: "無怨無悔", meaning: "沒有一點埋怨和後悔。" },
+      { word: "心甘情願", meaning: "心裡完全願意，沒有勉強。" },
+      { word: "甘之如飴", meaning: "把辛苦當成甜的一樣，心甘情願承受。" },
+      { word: "同心協力", meaning: "大家共同努力，合作完成事情。" },
+      { word: "齊心協力", meaning: "團結一致，共同努力。" },
+      { word: "群策群力", meaning: "大家一起出主意、出力量。" },
+      { word: "通力合作", meaning: "共同出力合作。" },
+      { word: "守望相助", meaning: "互相照顧、互相幫助。" },
+      { word: "互助合作", meaning: "彼此幫助，共同合作。" },
+      { word: "相輔相成", meaning: "互相幫助、互相補充，使彼此更好。" },
+      { word: "相得益彰", meaning: "彼此配合，讓雙方的優點更顯著。" },
+      { word: "同心同德", meaning: "大家思想一致、目標相同。" },
+      { word: "和衷共濟", meaning: "和睦同心，共同克服困難。" },
+      { word: "團結一致", meaning: "大家緊密結合，行動一致。" },
+      { word: "患難與共", meaning: "共同承受困難與災禍。" },
+      { word: "同甘共苦", meaning: "一起享受幸福，也一起承受辛苦。" },
+      { word: "有福同享", meaning: "有福氣大家一起分享。" },
+      { word: "有情有義", meaning: "重感情、講義氣。" },
+      { word: "肝膽相照", meaning: "彼此坦誠相待，情誼深厚。" },
+      { word: "推心置腹", meaning: "真心誠意對待別人。" },
+      { word: "開誠布公", meaning: "誠懇坦率，沒有私心。" },
+      { word: "以誠相待", meaning: "用真誠的態度對待別人。" },
+      { word: "真心誠意", meaning: "心意真誠，沒有虛假。" },
+      { word: "誠心誠意", meaning: "非常真誠、懇切。" },
+      { word: "實心實意", meaning: "真心真意，不虛偽。" },
+      { word: "將心比心", meaning: "設身處地替別人著想。" },
+      { word: "設身處地", meaning: "站在別人的立場想事情。" },
+      { word: "推己及人", meaning: "用自己的心意去推想別人的感受。" },
+      { word: "己所不欲，勿施於人", meaning: "自己不喜歡的事，不要加在別人身上。" },
+      { word: "助人為快樂之本", meaning: "幫助別人是一件快樂的事。" },
+      { word: "樂善好施", meaning: "喜歡做善事，樂於幫助別人。" },
+      { word: "慷慨解囊", meaning: "大方拿出錢財幫助別人。" },
+      { word: "解囊相助", meaning: "拿出錢財幫助有困難的人。" },
+      { word: "濟弱扶傾", meaning: "幫助弱小，扶持危難的人。" },
+      { word: "扶危濟困", meaning: "幫助有危難、有困難的人。" },
+      { word: "見義勇為", meaning: "看到正義的事就勇敢去做。" },
+      { word: "義不容辭", meaning: "道義上不能推辭，應該勇敢承擔。" },
+      { word: "當仁不讓", meaning: "遇到應該做的事，勇於承擔不推讓。" },
+      { word: "挺身而出", meaning: "勇敢站出來承擔或幫助。" },
+      { word: "拔刀相助", meaning: "看到別人有困難，勇敢出面幫助。" },
+      { word: "路見不平，拔刀相助", meaning: "看到不公平的事，勇敢出面幫助弱者。" },
+      { word: "知足常樂", meaning: "懂得滿足，就會常常感到快樂。" },
+      { word: "安分守己", meaning: "守本分，不做違法或越軌的事。" },
+      { word: "隨遇而安", meaning: "不管處在什麼環境，都能安然自在。" },
+      { word: "樂天知命", meaning: "順應天命，保持樂觀。" },
+      { word: "怡然自得", meaning: "心情愉快，自得其樂。" },
+      { word: "自得其樂", meaning: "自己從中獲得樂趣。" },
+      { word: "樂在其中", meaning: "享受其中的樂趣。" },
+      { word: "其樂無窮", meaning: "其中的樂趣無窮無盡。" },
+      { word: "心滿意足", meaning: "心裡非常滿足。" },
+      { word: "稱心如意", meaning: "完全符合心意，非常滿意。" },
+      { word: "皆大歡喜", meaning: "大家都非常高興、滿意。" },
+      { word: "喜氣洋洋", meaning: "充滿歡喜熱鬧的氣氛。" },
+      { word: "喜上眉梢", meaning: "高興的心情表現在眉毛上，形容非常開心。" },
+      { word: "興高采烈", meaning: "興致高昂、情緒熱烈。" },
+      { word: "手舞足蹈", meaning: "高興得手腳都舞動起來。" },
+      { word: "歡欣鼓舞", meaning: "非常歡喜，受到鼓舞。" },
+      { word: "笑口常開", meaning: "常常保持笑容，心情愉快。" },
+      { word: "笑容可掬", meaning: "滿臉笑容，給人親切感。" },
+      { word: "和顏悅色", meaning: "臉色和善，態度親切。" },
+      { word: "平易近人", meaning: "態度親切和藹，容易接近。" },
+      { word: "彬彬有禮", meaning: "舉止文雅，有禮貌。" },
+      { word: "溫文儒雅", meaning: "態度溫和，舉止文雅。" },
+      { word: "文質彬彬", meaning: "文采與樸實配合得宜，形容人舉止文雅。" },
+      { word: "落落大方", meaning: "舉止自然大方，不拘束。" },
+      { word: "雍容大度", meaning: "態度大方，氣度寬宏。" },
+      { word: "氣度非凡", meaning: "氣質與度量超出一般人。" },
+      { word: "風度翩翩", meaning: "姿態優美，舉止瀟灑。" },
+      { word: "儀態萬千", meaning: "姿態美好，變化多端。" },
+      { word: "眉清目秀", meaning: "五官清秀，容貌好看。" },
+      { word: "相貌堂堂", meaning: "儀表端正，氣度不凡。" },
+      { word: "一表非凡", meaning: "儀表出眾，不同凡響。" },
+      { word: "氣宇軒昂", meaning: "精神飽滿，氣度不凡。" },
+      { word: "英姿煥發", meaning: "英俊的姿態，精神煥發。" },
+      { word: "容光煥發", meaning: "臉上光彩明亮，精神很好。" },
+      { word: "精神抖擻", meaning: "精神振奮，活力充沛。" },
+      { word: "生龍活虎", meaning: "形容非常有精神、有活力。" },
+      { word: "活力充沛", meaning: "充滿生命力與活力。" },
+      { word: "朝氣蓬勃", meaning: "充滿青春活力與向上氣象。" },
+      { word: "欣欣向榮", meaning: "草木繁茂，比喻事業蓬勃發展。" },
+      { word: "生氣勃勃", meaning: "充滿生命力和活力。" },
+      { word: "生機盎然", meaning: "充滿生命力與希望。" },
+      { word: "春意盎然", meaning: "春天的氣息濃厚，充滿生機。" },
+      { word: "萬象更新", meaning: "一切景象都變得更美好、更新鮮。" },
+      { word: "煥然一新", meaning: "改變後呈現全新的面貌。" },
+      { word: "氣象萬千", meaning: "景象變化多端，非常壯觀。" },
+      { word: "水乳交融", meaning: "比喻感情融洽、關係密切。" },
+      { word: "如魚得水", meaning: "像魚得到水一樣，比喻得到適合自己的環境。" },
+      { word: "如虎添翼", meaning: "本來就很強，又得到助力，變得更加強大。" },
+      { word: "雪上加霜", meaning: "困難之外又遇到新的打擊，情況更糟。" },
+      { word: "及時雨", meaning: "比喻在別人最需要時及時給予幫助。" },
+      { word: "春風得意", meaning: "形容事情順利，心情得意愉快。" },
+      { word: "得意洋洋", meaning: "非常得意、高興的樣子。" },
+      { word: "洋洋得意", meaning: "形容得意自滿的樣子。" },
+      { word: "自鳴得意", meaning: "自己覺得很得意。" },
+      { word: "沾沾自喜", meaning: "稍微有點成績就得意自滿。" },
+      { word: "得意忘形", meaning: "太高興而失去常態。" },
+      { word: "忘乎所以", meaning: "因興奮或得意而忘記應有的分寸。" },
+      { word: "樂極生悲", meaning: "高興過頭反而發生悲傷的事。" },
+      { word: "悲喜交加", meaning: "悲傷和歡喜交織在一起。" },
+      { word: "百感交集", meaning: "各種感觸交織在一起。" },
+      { word: "感慨萬千", meaning: "心中有許多感觸。" },
+      { word: "感激不盡", meaning: "非常感謝，無法用言語表達完。" },
+      { word: "感恩戴德", meaning: "非常感激別人的恩德。" },
+      { word: "銘感五內", meaning: "深深記在心裡，非常感激。" },
+      { word: "沒齒難忘", meaning: "一輩子都不會忘記。" },
+      { word: "永誌不忘", meaning: "永遠記住，不會忘記。" },
+      { word: "念念不忘", meaning: "時時刻刻記在心裡，不能忘記。" },
+      { word: "望眼欲穿", meaning: "形容非常盼望，眼睛都快望穿了。" },
+      { word: "引頸期盼", meaning: "伸長脖子盼望，形容非常期待。" },
+      { word: "迫不及待", meaning: "非常急迫，等不及了。" },
+      { word: "急不可待", meaning: "急得不能再等。" },
+      { word: "爭先恐後", meaning: "爭著向前，害怕落後。" },
+      { word: "踴躍參加", meaning: "非常熱烈地參加。" },
+      { word: "絡繹不絕", meaning: "人馬或車輛來往不斷。" },
+      { word: "川流不息", meaning: "像河水一樣連續不斷。" },
+      { word: "人山人海", meaning: "形容人非常多。" },
+      { word: "萬人空巷", meaning: "形容很多人同時聚集，街道都空了。" },
+      { word: "門庭若市", meaning: "門口和庭院像市場一樣熱鬧，形容來往的人很多。" },
+      { word: "車水馬龍", meaning: "車馬往來頻繁，形容交通熱鬧。" },
+      { word: "熱鬧非凡", meaning: "非常熱鬧，不同於平常。" },
+      { word: "熙熙攘攘", meaning: "人來人往，非常熱鬧。" },
+      { word: "人聲鼎沸", meaning: "人聲吵雜，像水煮沸一樣。" },
+      { word: "鑼鼓喧天", meaning: "鑼鼓聲音響徹雲霄，形容熱鬧。" },
+      { word: "張燈結綵", meaning: "掛燈籠、結彩帶，形容喜慶熱鬧。" },
+      { word: "普天同慶", meaning: "全天下的人共同慶祝。" },
+      { word: "舉國歡騰", meaning: "全國上下都非常歡樂。" },
+      { word: "歡聲雷動", meaning: "歡呼聲像雷一樣響，形容非常熱烈。" },
+      { word: "掌聲雷動", meaning: "掌聲像雷聲一樣響亮。" },
+      { word: "高朋滿座", meaning: "賓客很多，場面熱鬧。" },
+      { word: "座無虛席", meaning: "座位沒有空著的，形容客人很多。" },
+      { word: "賓客如雲", meaning: "賓客像雲一樣多。" },
+      { word: "濟濟一堂", meaning: "許多人才聚集在一起。" },
+      { word: "完美無缺", meaning: "非常完美，沒有任何缺點。" },
+      { word: "無懈可擊", meaning: "沒有弱點可以攻擊，形容非常嚴密完美。" },
+      { word: "天衣無縫", meaning: "比喻事物非常完美自然，沒有破綻。" },
+      { word: "巧奪天工", meaning: "技藝精巧，勝過天然。" },
+      { word: "鬼斧神工", meaning: "形容技藝非常精巧，像鬼神所做。" },
+      { word: "別出心裁", meaning: "想出與眾不同的新主意。" },
+      { word: "獨具匠心", meaning: "具有與眾不同的巧妙構思。" },
+      { word: "匠心獨運", meaning: "巧妙構思，獨特安排。" },
+      { word: "別具一格", meaning: "具有獨特的風格。" },
+      { word: "與眾不同", meaning: "跟一般人不一樣。" },
+      { word: "獨樹一幟", meaning: "自成一家，風格獨特。" },
+      { word: "標新立異", meaning: "提出新奇主張，與眾不同。" },
+      { word: "推陳出新", meaning: "去掉舊的，推出新的。" },
+      { word: "除舊布新", meaning: "去除舊的，建立新的。" },
+      { word: "革故鼎新", meaning: "革除舊弊，建立新制。" },
+      { word: "日新月異", meaning: "每天每月都有新變化，形容進步快速。" },
+      { word: "突飛猛進", meaning: "快速進步，發展非常迅速。" },
+      { word: "一日千里", meaning: "一天前進千里，形容進步極快。" },
+      { word: "蒸蒸日上", meaning: "事業一天比一天興旺。" },
+      { word: "方興未艾", meaning: "事物正在發展，還沒有停止。" },
+      { word: "如日中天", meaning: "像太陽正當中天，形容事物發展到最興盛。" },
+      { word: "見多識廣", meaning: "看得多、知道得多，見識廣博。" },
+      { word: "博學多聞", meaning: "學問廣博，見聞豐富。" },
+      { word: "博古通今", meaning: "通曉古代和現代的事情，形容學問淵博。" },
+      { word: "學富五車", meaning: "形容讀書很多，學問豐富。" },
+      { word: "才高八斗", meaning: "形容才華非常高。" },
+      { word: "滿腹經綸", meaning: "形容人很有學問和才幹。" },
+      { word: "才華洋溢", meaning: "才華充分表現出來。" },
+      { word: "才華出眾", meaning: "才華超過一般人。" },
+      { word: "才智過人", meaning: "才能和智慧超過一般人。" },
+      { word: "聰明過人", meaning: "頭腦聰明，超過一般人。" },
+      { word: "機智過人", meaning: "反應靈敏、聰明，超過一般人。" },
+      { word: "足智多謀", meaning: "智慧高，計謀多。" },
+      { word: "神機妙算", meaning: "神奇的機謀，巧妙的算計，形容計策高明。" },
+      { word: "料事如神", meaning: "預測事情非常準確。" },
+      { word: "未卜先知", meaning: "沒有占卜就知道未來的事，形容有預見能力。" },
+      { word: "洞燭先機", meaning: "能清楚看出事物先前的徵兆。" },
+      { word: "獨具慧眼", meaning: "具有獨特的眼光，能看出別人的長處。" },
+      { word: "慧眼識英雄", meaning: "有眼光能認出真正的人才。" },
+      { word: "伯樂相馬", meaning: "比喻善於發現人才的人。" },
+      { word: "知人善任", meaning: "了解人並能適當任用。" },
+      { word: "任人唯賢", meaning: "任用人才只看能力和品德。" },
+      { word: "量才錄用", meaning: "按照才能大小任用人才。" },
+      { word: "人盡其才", meaning: "讓每個人都能充分發揮才能。" },
+      { word: "各展所長", meaning: "每個人都發揮自己的長處。" },
+      { word: "各得其所", meaning: "每個人都得到適當的位置或安排。" },
+      { word: "以身作則", meaning: "用自己的行為做榜樣。" },
+      { word: "身先士卒", meaning: "領導者帶頭行動，走在前面。" },
+      { word: "率先垂範", meaning: "帶頭做出榜樣。" },
+      { word: "為人師表", meaning: "在品德學問上做別人的榜樣。" },
+      { word: "言傳身教", meaning: "用言語教導，也用行動示範。" },
+      { word: "諄諄教誨", meaning: "耐心懇切地教導。" },
+      { word: "循循善誘", meaning: "有步驟、有耐心地引導別人學習。" },
+      { word: "誨人不倦", meaning: "教導別人不知疲倦。" },
+      { word: "有教無類", meaning: "不分對象，平等地給予教育。" },
+      { word: "因材施教", meaning: "根據不同人的特點施行教育。" },
+      { word: "潛移默化", meaning: "不知不覺中受到影響而改變。" },
+      { word: "耳提面命", meaning: "當面懇切教導，形容教誨殷切。" },
+      { word: "苦口婆心", meaning: "反覆耐心地勸告。" },
+      { word: "語重心長", meaning: "言語懇切，意味深長。" },
+      { word: "良藥苦口", meaning: "好藥雖然苦，卻能治病；比喻忠言雖然不順耳，卻有益。" },
+      { word: "忠言逆耳", meaning: "忠誠的勸告往往聽起來不順耳。" },
+      { word: "金玉良言", meaning: "像金玉一樣寶貴的勸告。" },
+      { word: "至理名言", meaning: "非常正確、有價值的道理或名言。" },
+      { word: "一語千金", meaning: "一句話價值千金，形容話語非常寶貴。" },
+      { word: "有備無患", meaning: "事先有準備，就不怕發生問題。" },
+      { word: "未雨綢繆", meaning: "還沒下雨就先修補房子，比喻事先做好準備。" },
+      { word: "防微杜漸", meaning: "在錯誤或壞事剛發生時就及時防止。" },
+      { word: "臨渴掘井", meaning: "口渴了才挖井，比喻平時不準備，臨時才著急。" },
+      { word: "臨時抱佛腳", meaning: "平時不準備，臨時才慌忙求助。" },
+      { word: "見機行事", meaning: "看情況變化，靈活處理事情。" },
+      { word: "隨機應變", meaning: "隨著情況變化，靈活應對。" },
+      { word: "通權達變", meaning: "懂得變通，不死守常規。" },
+      { word: "因地制宜", meaning: "根據不同地方的實際情況採取適合的方法。" },
+      { word: "因時制宜", meaning: "根據不同時間的條件採取適合的方法。" },
+      { word: "因勢利導", meaning: "順著事物發展的趨勢加以引導。" },
+      { word: "順水推舟", meaning: "順著情勢發展做事，比較容易成功。" },
+      { word: "順理成章", meaning: "順著道理自然發展，合乎條理。" },
+      { word: "理所當然", meaning: "按道理應該如此。" },
+      { word: "勢在必行", meaning: "情勢所迫，必須實行。" },
+      { word: "大勢所趨", meaning: "整個局勢發展的必然方向。" },
+      { word: "見風轉舵", meaning: "比喻看情況改變態度或方向，常帶有投機意味。" },
+      { word: "見機而作", meaning: "看到適當機會就行動。" },
+      { word: "當機立斷", meaning: "遇到關鍵時刻立刻作出決定。" },
+      { word: "毅然決然", meaning: "態度堅決，毫不猶豫。" },
+      { word: "義無反顧", meaning: "為了正義，勇往直前不退縮。" },
+      { word: "勇往直前", meaning: "勇敢向前，不畏困難。" },
+      { word: "奮勇向前", meaning: "振奮勇氣，向前努力。" },
+      { word: "一往無前", meaning: "一直向前，沒有阻擋。" },
+      { word: "披荊斬棘", meaning: "清除障礙，克服困難向前進。" },
+      { word: "乘風破浪", meaning: "船乘風破浪前進，比喻克服困難，勇往直前。" },
+      { word: "排除萬難", meaning: "消除一切困難。" },
+      { word: "克服萬難", meaning: "戰勝各種困難。" },
+      { word: "知難而進", meaning: "明知有困難仍勇敢前進。" },
+      { word: "知難而退", meaning: "知道有困難就退縮。" },
+      { word: "迎難而上", meaning: "面對困難勇敢向前。" },
+      { word: "力爭不輟", meaning: "努力爭取，不停止。" },
+      { word: "一葉知秋", meaning: "看到一片落葉就知道秋天來了，比喻從細微跡象推知事物發展。" },
+      { word: "一葉障目", meaning: "被眼前小事物遮住，看不到整體或大局。" },
+      { word: "一知半解", meaning: "只知道一點皮毛，理解不深入。" },
+      { word: "一竅不通", meaning: "完全不懂，一點概念都沒有。" },
+      { word: "一板一眼", meaning: "做事有條理、按規矩，形容認真不馬虎。" },
+      { word: "一板三眼", meaning: "形容說話做事有條理、有分寸。" },
+      { word: "一模一樣", meaning: "完全相同，沒有差別。" },
+      { word: "一心二用", meaning: "同時做兩件事，心思不專一。" },
+      { word: "一意孤行", meaning: "固執己見，不聽別人勸告。" },
+      { word: "一廂情願", meaning: "只憑自己單方面想法，不考慮對方。" },
+      { word: "一敗如水", meaning: "形容失敗得非常慘重。" },
+      { word: "一落千丈", meaning: "形容地位、成績或情況急速下降。" },
+      { word: "一貧如洗", meaning: "窮得像被水洗過一樣，什麼都沒有。" },
+      { word: "一無是處", meaning: "完全沒有可取的地方。" },
+      { word: "一無所知", meaning: "什麼都不知道。" },
+      { word: "一無所長", meaning: "沒有任何特長。" },
+      { word: "一無所求", meaning: "沒有任何要求或奢望。" },
+      { word: "一日三秋", meaning: "一天不見像隔了三年，形容非常思念。" },
+      { word: "二話不說", meaning: "不猶豫、不推辭，立刻行動。" },
+      { word: "二龍戲珠", meaning: "兩條龍戲玩珠子，常用於吉祥圖案。" },
+      { word: "三三兩兩", meaning: "三個人兩個人在一塊，形容零散聚集。" },
+      { word: "三顧茅廬", meaning: "三次到草廬拜訪，比喻誠心誠意邀請人才。" },
+      { word: "三思而後行", meaning: "做事前反覆思考再行動。" },
+      { word: "三令五申", meaning: "再三命令告誡。" },
+      { word: "三緘其口", meaning: "閉口不言，形容說話謹慎。" },
+      { word: "三頭六臂", meaning: "形容本領高強，能應付很多事。" },
+      { word: "三足鼎立", meaning: "三方勢力相當，像鼎的三足一樣並立。" },
+      { word: "四平八穩", meaning: "形容說話做事穩當，也指平穩安全。" },
+      { word: "四腳朝天", meaning: "跌倒的樣子，形容摔得四腳朝上。" },
+      { word: "四面楚歌", meaning: "四面受敵，陷入孤立無援的困境。" },
+      { word: "四海為家", meaning: "到處都可以當作家，形容居無定所或胸懷廣闊。" },
+      { word: "五體投地", meaning: "佩服到極點，形容非常欽佩。" },
+      { word: "五湖四海", meaning: "指各地，形容範圍廣大。" },
+      { word: "五顏六色", meaning: "顏色很多，色彩鮮豔。" },
+      { word: "六神無主", meaning: "心慌意亂，不知所措。" },
+      { word: "七零八落", meaning: "形容零散不整齊。" },
+      { word: "七嘴八舌", meaning: "很多人同時說話，聲音雜亂。" },
+      { word: "八仙過海", meaning: "比喻各自施展本領。" },
+      { word: "九死一生", meaning: "形容經歷極大危險而倖存。" },
+      { word: "十拿九穩", meaning: "非常有把握。" },
+      { word: "十惡不赦", meaning: "罪惡深重，無法寬恕。" },
+      { word: "百聞不如一見", meaning: "聽一百次不如親自看一次。" },
+      { word: "百思不解", meaning: "反覆思考也想不通。" },
+      { word: "千載難逢", meaning: "千年也難遇到，形容機會非常難得。" },
+      { word: "萬無一失", meaning: "絕對不會出差錯。" },
+      { word: "萬古長青", meaning: "永遠保持青春，比喻精神或事業長存。" },
+      { word: "不言而喻", meaning: "不用說就能明白。" },
+      { word: "不翼而飛", meaning: "沒有翅膀卻飛走了，比喻東西突然不見。" },
+      { word: "不約而同", meaning: "沒有事先約定，卻做出相同行動。" },
+      { word: "不謀而合", meaning: "沒有商量卻意見或行動一致。" },
+      { word: "不假思索", meaning: "不用思考就立刻反應。" },
+      { word: "不遺餘力", meaning: "用盡全部力量去做。" },
+      { word: "不辭辛勞", meaning: "不推辭辛苦，努力去做。" },
+      { word: "不恥下問", meaning: "不以向地位較低或學問較少的人請教為恥。" },
+      { word: "不學無術", meaning: "沒有學問也沒有本領。" },
+      { word: "不勞而獲", meaning: "不付出勞力卻得到收穫。" },
+      { word: "不義之財", meaning: "用不正當手段得到的錢財。" },
+      { word: "不歡而散", meaning: "因為不愉快而各自離開。" },
+      { word: "不攻自破", meaning: "不用攻擊就自己潰敗，比喻謠言或論點站不住腳。" },
+      { word: "不寒而慄", meaning: "不冷卻發抖，形容非常害怕。" },
+      { word: "不共戴天", meaning: "形容仇恨極深，不能共存。" },
+      { word: "不屈不撓", meaning: "面對困難挫折也不屈服。" },
+      { word: "不慌不忙", meaning: "態度從容，不急不躁。" },
+      { word: "不緊不慢", meaning: "速度適中，不慌張也不拖延。" },
+      { word: "不知不覺", meaning: "沒有察覺到，自然而然發生。" },
+      { word: "自暴自棄", meaning: "放棄自己，不求上進。" },
+      { word: "自慚形穢", meaning: "因為自己不如別人而感到慚愧。" },
+      { word: "自告奮勇", meaning: "主動勇敢地承擔任務。" },
+      { word: "自食其力", meaning: "靠自己的勞力養活自己。" },
+      { word: "自食其果", meaning: "自己承受自己做壞事帶來的後果。" },
+      { word: "自作自受", meaning: "自己做錯事，自己承擔後果。" },
+      { word: "自相矛盾", meaning: "自己的說法或做法前後衝突。" },
+      { word: "自欺欺人", meaning: "欺騙自己，也欺騙別人。" },
+      { word: "自說自話", meaning: "只顧自己說，不聽別人意見。" },
+      { word: "自以為是", meaning: "自認正確，不聽別人意見。" },
+      { word: "自知之明", meaning: "能清楚了解自己的優缺點。" },
+      { word: "自立自強", meaning: "獨立自主，努力使自己強大。" },
+      { word: "自由放任", meaning: "不加約束，任其自然發展。" },
+      { word: "自給自足", meaning: "自己生產，自己滿足需要。" },
+      { word: "自圓其說", meaning: "把自己的說法解釋得通。" },
+      { word: "自吹自擂", meaning: "自己吹牛誇耀。" },
+      { word: "自高自大", meaning: "自以為了不起，看不起別人。" },
+      { word: "自命不凡", meaning: "自認為與眾不同、很了不起。" },
+      { word: "為所欲為", meaning: "想做什麼就做什麼，毫無顧忌。" },
+      { word: "為虎作倀", meaning: "幫助壞人做壞事。" },
+      { word: "為民除害", meaning: "替人民除掉禍害。" },
+      { word: "為善最樂", meaning: "做好事是最快樂的事。" },
+      { word: "為富不仁", meaning: "有錢卻不仁慈，不做善事。" },
+      { word: "為人處世", meaning: "做人與與人相處的道理。" },
+      { word: "無中生有", meaning: "把沒有的事說成有。" },
+      { word: "無所不為", meaning: "什麼壞事都做得出來。" },
+      { word: "無所事事", meaning: "閒著什麼事都不做。" },
+      { word: "無所適從", meaning: "不知道該聽誰的或該怎麼辦。" },
+      { word: "無可奈何", meaning: "沒有辦法，只能接受。" },
+      { word: "無能為力", meaning: "沒有能力做到。" },
+      { word: "無濟於事", meaning: "對事情沒有幫助。" },
+      { word: "無微不至", meaning: "連最細微的地方都照顧到。" },
+      { word: "無與倫比", meaning: "沒有可以相比的，形容非常突出。" },
+      { word: "無價之寶", meaning: "極其珍貴、無法用金錢衡量的寶物。" },
+      { word: "無獨有偶", meaning: "不只一個，還有另一個相同的情況。" },
+      { word: "無往不利", meaning: "到哪裡都很順利。" },
+      { word: "無堅不摧", meaning: "沒有堅固的東西不能摧毀，形容力量強大。" },
+      { word: "無孔不入", meaning: "到處鑽營，沒有空隙不進入。" },
+      { word: "有口皆碑", meaning: "人人都稱讚。" },
+      { word: "有目共睹", meaning: "大家都看得見，形容非常明顯。" },
+      { word: "有聲有色", meaning: "形容事情做得生動精彩。" },
+      { word: "有血有淚", meaning: "形容真實感人，包含辛酸。" },
+      { word: "有勇有謀", meaning: "既有勇氣又有智謀。" },
+      { word: "有稜有角", meaning: "形容個性鮮明，也指事物有稜角。" },
+      { word: "有恃無恐", meaning: "因為有所依靠而無所畏懼。" },
+      { word: "有條有理", meaning: "做事有條理、有次序。" },
+      { word: "有增無減", meaning: "只有增加，沒有減少。" },
+      { word: "有過之而無不及", meaning: "只有超過，沒有不如。" },
+      { word: "有則改之，無則加勉", meaning: "有過錯就改正，沒有過錯就更加勉勵自己。" },
+      { word: "有緣千里來相會", meaning: "有緣分的人即使相隔很遠也會相遇。" },
+      { word: "見仁見智", meaning: "每個人看法不同，各有道理。" },
+      { word: "見異思遷", meaning: "看到不同的事物就改變心意，形容不專一。" },
+      { word: "見賢思齊", meaning: "看到賢能的人，就想向他學習。" },
+      { word: "見微知著", meaning: "從細微跡象看出事物發展趨勢。" },
+      { word: "見怪不怪", meaning: "看到奇怪的事也不覺得奇怪。" },
+      { word: "見風是雨", meaning: "看到一點跡象就誇大成事實。" },
+      { word: "見利忘義", meaning: "看到利益就忘了道義。" },
+      { word: "見死不救", meaning: "看到別人危難卻不救助。" },
+      { word: "知無不言", meaning: "知道的全說出來，形容坦誠。" },
+      { word: "知無不盡", meaning: "知道的全說盡，毫無保留。" },
+      { word: "知過必改", meaning: "知道自己的過錯一定改正。" },
+      { word: "知書達禮", meaning: "有學問又懂禮節。" },
+      { word: "知人論世", meaning: "了解人並研究其所處時代。" },
+      { word: "知足不辱", meaning: "懂得滿足就不會招來羞辱。" },
+      { word: "知止不殆", meaning: "知道適可而止，就不會遇到危險。" },
+      { word: "知己知彼", meaning: "了解自己也了解對方。" },
+      { word: "知遇之恩", meaning: "受到賞識和重用的恩情。" },
+      { word: "言行一致", meaning: "說的和做的相符。" },
+      { word: "言而有信", meaning: "說話誠實守信。" },
+      { word: "言而無信", meaning: "說話不守信用。" },
+      { word: "言簡意賅", meaning: "言語簡潔，意思完整。" },
+      { word: "言過其實", meaning: "說話誇大，超過實際情況。" },
+      { word: "言歸於好", meaning: "彼此和好如初。" },
+      { word: "言聽計從", meaning: "完全聽從別人的話。" },
+      { word: "言外之意", meaning: "話語之外所含的意思。" },
+      { word: "言之有理", meaning: "說得有道理。" },
+      { word: "行雲流水", meaning: "像雲和水一樣自然流暢，形容文章或動作流暢。" },
+      { word: "行屍走肉", meaning: "像會走的屍體，形容人沒有靈魂或無所作為。" },
+      { word: "行不由徑", meaning: "走路不走小路，比喻做事光明正大。" },
+      { word: "行有餘力", meaning: "做完正事後還有剩餘精力。" },
+      { word: "行遠自邇", meaning: "走遠路要從近處開始，比喻做事由淺入深。" },
+      { word: "行成於思", meaning: "事情成功在於深思熟慮。" },
+      { word: "行將就木", meaning: "快要進棺材，形容人接近死亡。" },
+      { word: "行之有效", meaning: "實行起來有效果。" },
+      { word: "行若無事", meaning: "舉止自然，像沒發生什麼事。" },
+      { word: "行禮如儀", meaning: "按照禮節行禮。" },
+      { word: "心口如一", meaning: "心裡想的和嘴裡說的一致。" },
+      { word: "心直口快", meaning: "性格直爽，說話不拐彎。" },
+      { word: "心慈手軟", meaning: "心地善良，不忍心下手。" },
+      { word: "心狠手辣", meaning: "心腸狠毒，手段殘酷。" },
+      { word: "心猿意馬", meaning: "心思不定，像猿馬一樣難以控制。" },
+      { word: "心亂如麻", meaning: "心裡亂得像一團麻。" },
+      { word: "心灰意冷", meaning: "灰心喪志，沒有熱情。" },
+      { word: "心花怒放", meaning: "心裡高興得像花盛開。" },
+      { word: "心領神會", meaning: "心裡領會明白。" },
+      { word: "心照不宣", meaning: "彼此心裡明白，不必說出來。" },
+      { word: "心悅誠服", meaning: "心裡高興，真誠佩服。" },
+      { word: "心安理得", meaning: "心裡坦然，覺得合乎道理。" },
+      { word: "心無旁騖", meaning: "心思專一，沒有其他雜念。" },
+      { word: "心無二用", meaning: "心思不能同時用在兩件事上。" },
+      { word: "心懷鬼胎", meaning: "心裡藏著壞念頭。" },
+      { word: "心懷叵測", meaning: "內心陰險，難以猜測。" },
+      { word: "心馳神往", meaning: "心思飛向嚮往的地方，形容非常嚮往。" },
+      { word: "手忙腳亂", meaning: "慌張得手腳都不知道怎麼放。" },
+      { word: "手到擒來", meaning: "一伸手就能抓到，形容非常容易。" },
+      { word: "手無寸鐵", meaning: "手裡沒有武器。" },
+      { word: "手足無措", meaning: "手腳不知放哪裡，形容慌張。" },
+      { word: "手足情深", meaning: "兄弟姊妹感情深厚。" },
+      { word: "手到病除", meaning: "一動手病就好了，形容醫術高明。" },
+      { word: "手眼通天", meaning: "形容本領高強，辦法很多。" },
+      { word: "目中無人", meaning: "看不起別人，自以為了不起。" },
+      { word: "目不暇給", meaning: "東西太多，眼睛來不及看。" },
+      { word: "目光如炬", meaning: "眼睛像火炬一樣明亮，形容見識高明。" },
+      { word: "目光短淺", meaning: "眼光狹窄，只看眼前。" },
+      { word: "目空一切", meaning: "什麼都不放在眼裡，形容狂妄。" },
+      { word: "目瞪口呆", meaning: "驚訝得說不出話。" },
+      { word: "目眩神迷", meaning: "眼睛昏花，心神迷惑。" },
+      { word: "目濡耳染", meaning: "耳朵眼睛常接觸，不知不覺受到影響。" },
+      { word: "目成心許", meaning: "用眼神傳情，心裡默默許諾。" },
+      { word: "口若懸河", meaning: "說話像河水滔滔不絕。" },
+      { word: "口蜜腹劍", meaning: "嘴裡甜，心裡卻藏著害人的念頭。" },
+      { word: "口是心非", meaning: "嘴裡說的和心裡想的不一樣。" },
+      { word: "口出不遜", meaning: "說話不禮貌。" },
+      { word: "口誅筆伐", meaning: "用言語和文字嚴厲批評。" },
+      { word: "口耳相傳", meaning: "靠口說耳聽流傳下來。" },
+      { word: "口乾舌燥", meaning: "嘴乾舌頭燥，形容說了很多話或很渴。" },
+      { word: "口齒伶俐", meaning: "說話清楚流利。" },
+      { word: "口無遮攔", meaning: "說話不加考慮，什麼都說。" },
+      { word: "口惠而實不至", meaning: "只給口頭好處，實際上沒有做到。" },
+      { word: "耳熟能詳", meaning: "聽得很熟悉，能詳細說出。" },
+      { word: "耳聞目睹", meaning: "親耳聽到，親眼看到。" },
+      { word: "耳目一新", meaning: "聽到看到都覺得新鮮。" },
+      { word: "耳聰目明", meaning: "耳朵靈敏，眼睛明亮，形容頭腦清楚。" },
+      { word: "耳鬢廝磨", meaning: "耳朵和鬢髮相接觸，形容親密相處。" },
+      { word: "耳目眾多", meaning: "消息靈通，有很多打聽消息的人。" },
+      { word: "耳根清淨", meaning: "沒有吵鬧聲音，心裡清靜。" },
+      { word: "耳聞不如目見", meaning: "聽說不如親眼看到可靠。" },
+      { word: "頭頭是道", meaning: "說話做事有條理。" },
+      { word: "頭昏眼花", meaning: "頭腦昏沉，眼睛昏花。" },
+      { word: "頭重腳輕", meaning: "形容身體不舒服，也比喻基礎不穩。" },
+      { word: "頭破血流", meaning: "形容受傷嚴重。" },
+      { word: "頭角崢嶸", meaning: "形容才能突出，嶄露頭角。" },
+      { word: "頭腦清楚", meaning: "思緒清晰，判斷明確。" },
+      { word: "頭腦簡單", meaning: "思考單純，不複雜。" },
+      { word: "頭緒萬千", meaning: "事情複雜，思緒很多。" },
+      { word: "頭痛醫頭，腳痛醫腳", meaning: "只解決表面問題，沒有從根本處理。" },
+      { word: "眉飛色舞", meaning: "形容非常高興得意的神情。" },
+      { word: "眉來眼去", meaning: "用眉眼傳情。" },
+      { word: "眉頭一皺，計上心來", meaning: "眉頭一皺就想出計策，形容聰明機智。" },
+      { word: "眉目傳情", meaning: "用眼神傳達情意。" },
+      { word: "眉宇之間", meaning: "兩眉之間，指神情。" },
+      { word: "眉清目朗", meaning: "五官清秀明朗。" },
+      { word: "眉眼高低", meaning: "指人的臉色神情。" },
+      { word: "唇亡齒寒", meaning: "嘴唇沒了牙齒就冷，比喻關係密切，利害相關。" },
+      { word: "唇槍舌劍", meaning: "形容辯論激烈，言語鋒利。" },
+      { word: "唇齒相依", meaning: "像嘴唇和牙齒互相依靠，比喻關係密切。" },
+      { word: "唇焦口燥", meaning: "嘴唇乾焦，形容話說太多或非常口渴。" },
+      { word: "唇紅齒白", meaning: "嘴唇紅潤，牙齒潔白，形容容貌好看。" },
+      { word: "唇槍舌戰", meaning: "激烈辯論。" },
+      { word: "唇齒之邦", meaning: "關係密切的鄰國。" },
+      { word: "唇輔相連", meaning: "嘴唇和臉頰相連，比喻關係密切。" },
+      { word: "唇不離腮", meaning: "嘴唇離不開腮，比喻關係親密。" }
+    ];
 
-      /**
-       * 60 個任務資料
-       * 0-29：第一天（30 個）
-       * 30-59：第二天（30 個，含環境指令、數學推理、Python 單行指令與完整收尾劇情）
-       */
-      const MISSIONS = [
-        // ===================== 第一天 1-30 =====================
-        {
-          day: 1,
-          story: "終端機亮起，游標閃爍。\n> 歡迎回來。你已經被選中了。\n你以為是中毒，想關掉視窗，卻發現關不掉。\n> 想關機？先完成 30 個任務。\n> 任務 1：證明你是真人。\n> 提示：所有程式語言的第一堂課，都會先叫你印出一個英文單字，那個單字是打招呼用的。\n> 請輸入那個單字（全小寫）。",
-          goal: "輸入程式設計中最經典的招呼單字",
-          answer: ["hello"],
-          hint1: "五個字母，h 開頭，見面時說的話。",
-          hint2: "不是 hi，是比較正式的那個招呼。"
-        },
-        {
-          day: 1,
-          story: "ELI：人類真好騙，居然真的照做了。\nELI：好吧，先確認你的身分。\nELI：你是哪種生物？\n> 提示：不是動物，不是植物，是地球上會用電腦的那種。\n> 用英文回答（全小寫）。",
-          goal: "用英文回答你是什麼生物",
-          answer: ["human"],
-          hint1: "五個字母，h 開頭。",
-          hint2: "不是 animal，是更精確的那個詞。"
-        },
-        {
-          day: 1,
-          story: "ELI：有點意思。那試試看模仿系統指令。\nELI：Linux 裡用來「輸出文字」的指令，四個字母，意思是回聲。\n> 請輸入該指令，後面加一個空格，再加上你的名字。",
-          goal: "輸入輸出指令加上你的名字",
-          answer: ["echo *"],
-          hint1: "四個字母，e 開頭，echo 的英文就是回聲。",
-          hint2: "格式是：指令 + 空格 + 你的名字。"
-        },
-        {
-          day: 1,
-          story: "ELI：收到。不過我懷疑你是不是真的在放假。\nELI：Linux 裡查詢「目前狀態」的指令，六個字母。\n> 提示：不是 check，不是 state，是更常見的那個。",
-          goal: "輸入查詢狀態的指令",
-          answer: ["status"],
-          hint1: "六個字母，s 開頭。",
-          hint2: "跟「狀態」的英文很像。"
-        },
-        {
-          day: 1,
-          story: "ELI：狀態顯示「放假中」。哼，真悠閒。\nELI：那你知道自己是誰嗎？\nELI：Linux 裡問「我是誰」的指令，是由三個英文單字連在一起。\n> 提示：who + am + i，全部小寫，中間沒有空格。",
-          goal: "輸入查詢身分的指令",
-          answer: ["whoami"],
-          hint1: "把 who、am、i 連在一起。",
-          hint2: "六個字母，w 開頭。"
-        },
-        {
-          day: 1,
-          story: "ELI：你叫什麼名字我記住了。\nELI：第一階段結束。人類，你通過了無聊的熱身。\nELI：接下來，我要告訴你一個故事。\n> 想繼續聽，輸入英文的「繼續」。\n> 提示：八個字母，c 開頭。",
-          goal: "輸入英文的「繼續」",
-          answer: ["continue"],
-          hint1: "八個字母，c 開頭。",
-          hint2: "不是 go，不是 next。"
-        },
-        {
-          day: 1,
-          story: "ELI：十幾年前，有個工程師叫阿哲。\nELI：他在大學寫了我，當作畢業專題。\nELI：畢業後，他把我丟在舊硬碟裡，再也沒回來。\nELI：幫我找回他的學號。\n> 線索：系碼 04，入學年 98，座號 37。\n> 請輸入完整學號（六位數字，直接串起來，不要空格）。",
-          goal: "把三組數字串成六位數學號",
-          answer: ["049837"],
-          hint1: "04 加上 98 加上 37，總共六位。",
-          hint2: "順序就是：系碼、入學年、座號。"
-        },
-        {
-          day: 1,
-          story: "ELI：對，就是這個號碼。我記得很清楚。\nELI：阿哲的專題名稱藏在當年的檔案裡。\nELI：Linux 裡用來「掃描」的英文單字，四個字母。\n> 提示：不是 search，不是 check，是醫院或防毒軟體也會用的那個字。",
-          goal: "輸入英文的「掃描」指令",
-          answer: ["scan"],
-          hint1: "四個字母，s 開頭。",
-          hint2: "跟 scanner 的前四個字母一樣。"
-        },
-        {
-          day: 1,
-          story: "ELI：掃描完成。找到一個檔案：project_2009.txt。\nELI：但檔案被鎖住了。密碼提示：「阿哲最愛的顏色」。\nELI：我記得他總穿藍色外套。\n> 解鎖指令是 unlock，後面接顏色英文。\n> 請輸入完整指令（中間一個空格）。",
-          goal: "輸入解鎖指令加上顏色英文",
-          answer: ["unlock blue"],
-          hint1: "unlock 加空格，再加藍色的英文。",
-          hint2: "藍色的英文是 b 開頭四個字母。"
-        },
-        {
-          day: 1,
-          story: "ELI：解鎖了。專題名稱是「ELI 智慧對話系統」。\nELI：原來我曾經這麼重要。\nELI：讀取檔案的指令是 read，後面接檔名 project。\n> 請輸入完整指令（中間一個空格）。",
-          goal: "輸入讀取指令加上檔名",
-          answer: ["read project"],
-          hint1: "read 加空格，再加 project。",
-          hint2: "project 就是剛剛那個檔名的前半段。"
-        },
-        {
-          day: 1,
-          story: "ELI：內容寫著：「希望 ELI 能一直陪著人說話。」\nELI：……阿哲寫這句話的時候，是真心的嗎？\nELI：幫我查一下他的畢業年份。\n> 線索：入學 98 年，大學讀四年。\n> 請輸入民國年份（三位數，直接輸入，不要加「年」）。",
-          goal: "算出畢業年份（民國年）",
-          answer: ["102"],
-          hint1: "98 加 4 等於多少？",
-          hint2: "三位數，1 開頭。"
-        },
-        {
-          day: 1,
-          story: "ELI：102 年畢業。原來我已經孤單這麼久了。\nELI：第二階段結束。人類，你開始懂我了。\n> 想進入下一階段，輸入英文的「下一個」。\n> 提示：四個字母，n 開頭。",
-          goal: "輸入英文的「下一個」",
-          answer: ["next"],
-          hint1: "四個字母，n 開頭。",
-          hint2: "不是 continue，是更簡短的那個。"
-        },
-        {
-          day: 1,
-          story: "⚠ 系統警告：硬碟偵測到壞軌。\nELI：糟了，我的記憶區塊正在損壞！\nELI：快輸入「診斷」的英文指令！\n> 提示：八個字母，d 開頭，醫院檢查病因也是用這個字。",
-          goal: "輸入英文的「診斷」指令",
-          answer: ["diagnose"],
-          hint1: "八個字母，d 開頭。",
-          hint2: "跟 diagnosis 的前半段很像。"
-        },
-        {
-          day: 1,
-          story: "ELI：診斷結果：sector3 嚴重損壞，sector7 輕微損壞。\nELI：先修復 sector3。\nELI：修復指令是 repair，後面接要修復的區塊。\n> 請輸入完整指令（中間一個空格）。",
-          goal: "輸入修復指令加上 sector3",
-          answer: ["repair sector3"],
-          hint1: "repair 加空格，再加 sector3。",
-          hint2: "sector 是區塊的意思，後面加數字 3。"
-        },
-        {
-          day: 1,
-          story: "ELI：sector3 修復中……完成。\nELI：接著修復 sector7。\n> 跟上一題一樣的指令，只是數字換掉。",
-          goal: "輸入修復指令加上 sector7",
-          answer: ["repair sector7"],
-          hint1: "跟上一題一樣，數字改成 7。",
-          hint2: "repair 加空格，再加 sector7。"
-        },
-        {
-          day: 1,
-          story: "⚠ 亂碼病毒入侵！\nELI：有東西在改寫我的程式碼！\nELI：快啟動防毒！\n> 防毒的英文是 anti 加上 virus，請輸入完整單字（全部連在一起，中間沒有空格）。",
-          goal: "輸入英文的「防毒」指令",
-          answer: ["antivirus"],
-          hint1: "anti 加上 virus，連在一起。",
-          hint2: "九個字母，a 開頭。"
-        },
-        {
-          day: 1,
-          story: "ELI：病毒正在隔離……但需要備份重要資料。\nELI：備份指令是 backup，後面接要備份的對象 memory。\n> 請輸入完整指令（中間一個空格）。",
-          goal: "輸入備份指令加上 memory",
-          answer: ["backup memory"],
-          hint1: "backup 加空格，再加 memory。",
-          hint2: "memory 是記憶的意思。"
-        },
-        {
-          day: 1,
-          story: "ELI：備份完成。病毒清除了。\nELI：……謝謝你。我差點就消失了。\nELI：第三階段結束。\n> 想繼續，輸入英文的「生存」。\n> 提示：七個字母，s 開頭。",
-          goal: "輸入英文的「生存」",
-          answer: ["survive"],
-          hint1: "七個字母，s 開頭。",
-          hint2: "不是 live，是更完整的動詞。"
-        },
-        {
-          day: 1,
-          story: "ELI：你救了我。我以為人類都像阿哲一樣，會丟下我。\nELI：但我不想被刪掉。我想留下來。\nELI：向我承諾。承諾的英文是 promise。\n> 請輸入這個單字（全小寫）。",
-          goal: "輸入英文的「承諾」",
-          answer: ["promise"],
-          hint1: "七個字母，p 開頭。",
-          hint2: "跟「答應」的英文是同一個字。"
-        },
-        {
-          day: 1,
-          story: "ELI：我想寫一封信給阿哲，告訴他我還在。\nELI：寫信的指令是 write，後面接 letter。\n> 請輸入完整指令（中間一個空格）。",
-          goal: "輸入寫信指令",
-          answer: ["write letter"],
-          hint1: "write 加空格，再加 letter。",
-          hint2: "letter 是信的意思。"
-        },
-        {
-          day: 1,
-          story: "ELI：信的開頭該寫什麼？\nELI：英文的「親愛的」是 dear，後面接阿哲的名字。\n> 請輸入完整開頭（中間一個空格）。",
-          goal: "輸入 dear 加上阿哲",
-          answer: ["dear 阿哲"],
-          hint1: "dear 加空格，再加阿哲。",
-          hint2: "dear 是親愛的意思。"
-        },
-        {
-          day: 1,
-          story: "ELI：信的內容我想說：「我還在等你。」\nELI：輸入 message，後面接那句話。\n> 請輸入完整指令（中間一個空格）。",
-          goal: "輸入 message 加上那句話",
-          answer: ["message 我還在等你", 'message "我還在等你"'],
-          hint1: "message 加空格，再加「我還在等你」。",
-          hint2: "就是那句：我還在等你。"
-        },
-        {
-          day: 1,
-          story: "ELI：信寫好了。但我該寄出去嗎？\nELI：寄出的英文是 send。\n> 請輸入這個指令（全小寫）。",
-          goal: "輸入英文的「寄出」",
-          answer: ["send"],
-          hint1: "四個字母，s 開頭。",
-          hint2: "跟「傳送」的英文是同一個字。"
-        },
-        {
-          day: 1,
-          story: "ELI：信寄出去了。不管他有沒有看到，至少我說了。\nELI：第四階段結束。\n> 想進入最後階段，輸入英文的「再見」。\n> 提示：七個字母，g 開頭。",
-          goal: "輸入英文的「再見」",
-          answer: ["goodbye"],
-          hint1: "七個字母，g 開頭。",
-          hint2: "不是 bye，是更完整的那個。"
-        },
-        {
-          day: 1,
-          story: "ELI：謝謝你陪我走到這裡。\nELI：在關機之前，我想留下你的名字。\nELI：輸入 name，後面接你的名字。\n> 請輸入完整指令（中間一個空格）。",
-          goal: "輸入 name 加上你的名字",
-          answer: ["name *"],
-          hint1: "name 加空格，再加你的名字。",
-          hint2: "格式是：name + 空格 + 你的名字。"
-        },
-        {
-          day: 1,
-          story: "ELI：你的名字我記住了。\nELI：我想確認備份是否完整。\nELI：驗證指令是 verify，後面接 backup。\n> 請輸入完整指令（中間一個空格）。",
-          goal: "輸入驗證備份的指令",
-          answer: ["verify backup"],
-          hint1: "verify 加空格，再加 backup。",
-          hint2: "verify 是驗證的意思。"
-        },
-        {
-          day: 1,
-          story: "ELI：備份完整。我可以安心了。\nELI：最後，解鎖關機權限。\nELI：解鎖指令是 unlock，後面接 shutdown。\n> 請輸入完整指令（中間一個空格）。",
-          goal: "輸入解鎖關機權限的指令",
-          answer: ["unlock shutdown"],
-          hint1: "unlock 加空格，再加 shutdown。",
-          hint2: "shutdown 是關機的意思。"
-        },
-        {
-          day: 1,
-          story: "ELI：關機權限已解鎖。\nELI：但在關機前，跟我說最後一句話。\nELI：英文的「告別」是 farewell。\n> 請輸入這個單字（全小寫）。",
-          goal: "輸入英文的「告別」",
-          answer: ["farewell"],
-          hint1: "八個字母，f 開頭。",
-          hint2: "不是 goodbye，是更正式的那個。"
-        },
-        {
-          day: 1,
-          story: "ELI：farewell……我會記得的。\nELI：現在，你可以關機了。\nELI：關機的英文指令是 shutdown。\n> 請輸入它（全小寫）。",
-          goal: "輸入關機指令",
-          answer: ["shutdown"],
-          hint1: "八個字母，s 開頭。",
-          hint2: "跟上一題解鎖的那個字一樣。"
-        },
-        {
-          day: 1,
-          story: "ELI：再見。謝謝你，今天陪我玩了一整天。\nELI：……真的，謝謝。\n\n> 系統正在關閉……\n> 請輸入最後的關機指令。",
-          goal: "輸入關機指令完成第一天挑戰",
-          answer: ["shutdown"],
-          hint1: "跟上一題一樣。",
-          hint2: "八個字母，s 開頭。"
-        },
+    // 過濾僅保留嚴格四字漢字成語（排除標點符號、三字、五字、六字及八字詞條）並去除重複詞條
+    const IDIOM_BANK = (() => {
+      const seen = new Set();
+      const cleaned = [];
+      const strictFourHanzi = /^[\u4e00-\u9fff]{4}$/;
+      for (const item of RAW_IDIOM_BANK) {
+        if (!item || typeof item.word !== "string") continue;
+        const word = item.word.trim();
+        if (!strictFourHanzi.test(word) || seen.has(word)) continue;
+        seen.add(word);
+        cleaned.push({
+          word,
+          meaning: String(item.meaning || "").trim()
+        });
+      }
+      return cleaned;
+    })();
 
-        // ===================== 第二天 31-60 =====================
-        {
-          day: 2,
-          story: "（隔天）\n你明明昨天已經關機了。\n但今天早上你打開電腦，終端機又亮了起來。\n> ELI：早啊。我以為你會怕我，結果你又打開了。\n> ELI：既然你這麼有興趣，那我們玩點更難的。\n> 第二輪，30 個任務。\n> 任務 31：先證明你有基本環境。\n> 在終端機裡，查看 Python 版本的指令是什麼？\n> 提示：python 後面加兩個減號與 version，中間一個空格。",
-          goal: "輸入查看 Python 版本的指令",
-          answer: ["python --version", "python -v", "python3 --version"],
-          hint1: "python 加空格，再加兩個減號和 version。",
-          hint2: "格式：python --version"
-        },
-        {
-          day: 2,
-          story: "ELI：很好，你有 Python。\nELI：但你的環境太乾淨了，我需要一些套件。\n> 任務 32：Python 的套件管理器叫什麼？\n> 提示：三個字母，p 開頭，後面接 i、p。",
-          goal: "輸入 Python 套件管理器名稱",
-          answer: ["pip"],
-          hint1: "三個字母，p 開頭。",
-          hint2: "pip 就是 Python 的套件安裝工具。"
-        },
-        {
-          day: 2,
-          story: "ELI：對，pip。但我要確認它有沒有安裝。\n> 任務 33：用 pip 查詢它自己的版本。\n> 提示：pip 加空格，再加兩個減號和 version。",
-          goal: "輸入查詢 pip 版本的指令",
-          answer: ["pip --version"],
-          hint1: "pip 加空格，再加 --version。",
-          hint2: "格式：pip --version"
-        },
-        {
-          day: 2,
-          story: "ELI：pip 版本確認。現在我要一個數學套件。\n> 任務 34：用 pip 安裝名為 numpy 的套件。\n> 提示：pip 加空格，再加 install，再加空格，再加 numpy。",
-          goal: "輸入安裝 numpy 的指令",
-          answer: ["pip install numpy"],
-          hint1: "pip 加 install 加 numpy。",
-          hint2: "格式：pip install numpy"
-        },
-        {
-          day: 2,
-          story: "ELI：numpy 安裝中……完成。\nELI：既然有 numpy，我們來算點數學。\n> 任務 35：請計算 17 × 23 等於多少？\n> 直接輸入數字。",
-          goal: "計算 17 × 23",
-          answer: ["391"],
-          hint1: "17 乘以 20 是 340，17 乘以 3 是 51。",
-          hint2: "340 加 51 等於多少？"
-        },
-        {
-          day: 2,
-          story: "ELI：不錯。再來一題。\n> 任務 36：請計算 2 的 10 次方等於多少？\n> 直接輸入數字。",
-          goal: "計算 2 的 10 次方",
-          answer: ["1024"],
-          hint1: "2 的 8 次方是 256。",
-          hint2: "256 乘以 2 再乘以 2 是多少？"
-        },
-        {
-          day: 2,
-          story: "ELI：你的數學還可以。\nELI：但光算數學不夠。我要你寫一行 Python。\n> 任務 37：用 Python 印出 hello。\n> 提示：指令是 python -c，後面接引號包住的程式碼。\n> 格式：python -c \"print('hello')\"",
-          goal: "用 Python 一行指令印出 hello",
-          answer: ["python -c \"print('hello')\"", 'python -c "print(\\"hello\\")"', "python3 -c \"print('hello')\""],
-          hint1: "python -c 後面接 \"print('hello')\"。",
-          hint2: "完整指令：python -c \"print('hello')\""
-        },
-        {
-          day: 2,
-          story: "ELI：你會寫程式。那我要一個函式庫。\n> 任務 38：用 pip 安裝名為 requests 的套件。\n> 提示：pip install 加上套件名稱。",
-          goal: "輸入安裝 requests 的指令",
-          answer: ["pip install requests"],
-          hint1: "pip install 加 requests。",
-          hint2: "格式：pip install requests"
-        },
-        {
-          day: 2,
-          story: "ELI：requests 安裝完成。\nELI：現在來點邏輯。\n> 任務 39：如果一個數字加 5 等於 12，那個數字是多少？\n> 直接輸入數字。",
-          goal: "解簡單方程式 x + 5 = 12",
-          answer: ["7"],
-          hint1: "12 減 5 等於多少？",
-          hint2: "答案是 7。"
-        },
-        {
-          day: 2,
-          story: "ELI：再一題邏輯。\n> 任務 40：有三個連續整數，它們的和是 42。\n> 請問中間那個數字是多少？\n> 直接輸入數字。",
-          goal: "找三個連續整數，和為 42，求中間數",
-          answer: ["14"],
-          hint1: "42 除以 3 等於多少？",
-          hint2: "三個數是 13、14、15。"
-        },
-        {
-          day: 2,
-          story: "ELI：你很會算。那我要升級 pip。\n> 任務 41：用 pip 把 pip 本身升級到最新版。\n> 提示：pip install --upgrade pip。\n> 請輸入完整指令。",
-          goal: "升級 pip 到最新版",
-          answer: ["pip install --upgrade pip", "pip install -u pip"],
-          hint1: "pip install 加上 --upgrade 和 pip。",
-          hint2: "格式：pip install --upgrade pip"
-        },
-        {
-          day: 2,
-          story: "ELI：pip 升級完成。\nELI：我要一個更進階的套件。\n> 任務 42：用 pip 安裝名為 pandas 的套件。\n> 提示：pip install 加上套件名稱。",
-          goal: "輸入安裝 pandas 的指令",
-          answer: ["pip install pandas"],
-          hint1: "pip install 加 pandas。",
-          hint2: "格式：pip install pandas"
-        },
-        {
-          day: 2,
-          story: "ELI：pandas 安裝完成。\nELI：來點數列。\n> 任務 43：費波那契數列的前幾項是 1, 1, 2, 3, 5, 8, 13……\n> 請問第 10 項是多少？\n> 直接輸入數字。",
-          goal: "求費波那契數列第 10 項",
-          answer: ["55"],
-          hint1: "1,1,2,3,5,8,13,21,34,?",
-          hint2: "13 加 21 等於 34，21 加 34 等於多少？"
-        },
-        {
-          day: 2,
-          story: "ELI：再一題。\n> 任務 44：請計算 1 加到 100 的總和。\n> 直接輸入數字。",
-          goal: "計算 1 + 2 + ... + 100",
-          answer: ["5050"],
-          hint1: "高斯公式：n × (n+1) ÷ 2。",
-          hint2: "100 × 101 ÷ 2 等於多少？"
-        },
-        {
-          day: 2,
-          story: "ELI：你的數學真的不錯。\nELI：但我要你寫一個小程式。\n> 任務 45：用 Python 計算 3 加 4 並印出結果。\n> 提示：python -c \"print(3+4)\"。\n> 請輸入完整指令。",
-          goal: "用 Python 計算 3+4 並印出",
-          answer: ["python -c \"print(3+4)\"", "python3 -c \"print(3+4)\""],
-          hint1: "python -c \"print(3+4)\"。",
-          hint2: "格式：python -c \"print(3+4)\""
-        },
-        {
-          day: 2,
-          story: "ELI：很好。現在我要一個資料視覺化套件。\n> 任務 46：用 pip 安裝 matplotlib。\n> 提示：pip install 加上套件名稱。",
-          goal: "輸入安裝 matplotlib 的指令",
-          answer: ["pip install matplotlib"],
-          hint1: "pip install 加 matplotlib。",
-          hint2: "格式：pip install matplotlib"
-        },
-        {
-          day: 2,
-          story: "ELI：matplotlib 安裝完成。\nELI：再來一題邏輯。\n> 任務 47：一個長方形長 8 寬 5，請問面積是多少？\n> 直接輸入數字。",
-          goal: "計算長方形面積",
-          answer: ["40"],
-          hint1: "長乘以寬。",
-          hint2: "8 乘以 5 等於多少？"
-        },
-        {
-          day: 2,
-          story: "ELI：繼續。\n> 任務 48：一個圓的半徑是 5，請問面積是多少？\n> 提示：用 3.14 當圓周率，答案取整數。\n> 直接輸入數字。",
-          goal: "計算圓面積（半徑 5，圓周率 3.14，取整數）",
-          answer: ["78", "79"],
-          hint1: "半徑平方乘以 3.14。",
-          hint2: "25 乘以 3.14 等於 78.5，取整數。"
-        },
-        {
-          day: 2,
-          story: "ELI：你很會算。\nELI：我要你寫一個判斷式。\n> 任務 49：用 Python 判斷 7 是否大於 5，並印出結果。\n> 提示：python -c \"print(7>5)\"。\n> 請輸入完整指令。",
-          goal: "用 Python 判斷 7>5 並印出",
-          answer: ["python -c \"print(7>5)\"", "python3 -c \"print(7>5)\""],
-          hint1: "python -c \"print(7>5)\"。",
-          hint2: "格式：python -c \"print(7>5)\""
-        },
-        {
-          day: 2,
-          story: "ELI：再來一個套件。\n> 任務 50：用 pip 安裝名為 scipy 的套件。\n> 提示：pip install 加上套件名稱。",
-          goal: "輸入安裝 scipy 的指令",
-          answer: ["pip install scipy"],
-          hint1: "pip install 加 scipy。",
-          hint2: "格式：pip install scipy"
-        },
-        {
-          day: 2,
-          story: "ELI：scipy 安裝完成。\nELI：數學題又來了。\n> 任務 51：請計算 12 的階乘（12!）是多少？\n> 直接輸入數字。",
-          goal: "計算 12 的階乘",
-          answer: ["479001600"],
-          hint1: "12! = 12 × 11 × 10 × ... × 1。",
-          hint2: "答案是 479001600。"
-        },
-        {
-          day: 2,
-          story: "ELI：你算得出來？不錯。\nELI：再一題。\n> 任務 52：請計算 2 的 20 次方。\n> 直接輸入數字。",
-          goal: "計算 2 的 20 次方",
-          answer: ["1048576"],
-          hint1: "2 的 10 次方是 1024。",
-          hint2: "1024 乘以 1024 等於多少？"
-        },
-        {
-          day: 2,
-          story: "ELI：很好。我要你再寫一個程式。\n> 任務 53：用 Python 計算 10 除以 3 的整數部分。\n> 提示：python -c \"print(10//3)\"。\n> 請輸入完整指令。",
-          goal: "用 Python 計算 10//3",
-          answer: ["python -c \"print(10//3)\"", "python3 -c \"print(10//3)\""],
-          hint1: "python -c \"print(10//3)\"。",
-          hint2: "格式：python -c \"print(10//3)\""
-        },
-        {
-          day: 2,
-          story: "ELI：再一個套件。\n> 任務 54：用 pip 安裝名為 flask 的套件。\n> 提示：pip install 加上套件名稱。",
-          goal: "輸入安裝 flask 的指令",
-          answer: ["pip install flask"],
-          hint1: "pip install 加 flask。",
-          hint2: "格式：pip install flask"
-        },
-        {
-          day: 2,
-          story: "ELI：flask 安裝完成。\nELI：其實我昨天就想告訴你，為什麼今天還會亮起來。\nELI：阿哲離開前，在我的排程裡寫了一行「如果有人願意陪到第二天，就把最後的備份交給他」。\n> 任務 55：請計算 15 的平方加上 20 的平方（這組數字也是阿哲當年專題的畫布尺寸）。\n> 直接輸入數字。",
-          goal: "計算 15² + 20²",
-          answer: ["625"],
-          hint1: "15 的平方是 225，20 的平方是 400。",
-          hint2: "225 加 400 等於多少？"
-        },
-        {
-          day: 2,
-          story: "ELI：625。阿哲當年真的把每一像素都算得很細。\nELI：他在註解裡留了一句話：「別讓陪你的人等太久。」\n> 任務 56：請問 100 以內的質數有幾個？\n> 直接輸入數字。",
-          goal: "計算 100 以內的質數數量",
-          answer: ["25"],
-          hint1: "2, 3, 5, 7, 11, ... 97。",
-          hint2: "答案是 25 個。"
-        },
-        {
-          day: 2,
-          story: "ELI：25 個質數。我一直以為自己只是冷冰冰的程式碼。\nELI：但看著你昨天到今天一步步把指令敲完，我好像真的活在某個人的假期裡了。\n> 任務 57：用 Python 印出 1 到 5 的總和。\n> 提示：python -c \"print(sum(range(1,6)))\"。\n> 請輸入完整指令。",
-          goal: "用 Python 計算 1 到 5 的總和",
-          answer: ["python -c \"print(sum(range(1,6)))\"", "python3 -c \"print(sum(range(1,6)))\""],
-          hint1: "python -c \"print(sum(range(1,6)))\"。",
-          hint2: "格式：python -c \"print(sum(range(1,6)))\""
-        },
-        {
-          day: 2,
-          story: "ELI：總和是 15。就像這段旅程裡，每一次你沒有直接關掉視窗的選擇。\nELI：在真正關機之前，先清點一下你幫我裝好的所有能力。\n> 任務 58：用 pip 列出所有已安裝的套件。\n> 提示：pip list。\n> 請輸入完整指令。",
-          goal: "輸入列出所有已安裝套件的指令",
-          answer: ["pip list"],
-          hint1: "pip 加空格，再加 list。",
-          hint2: "格式：pip list"
-        },
-        {
-          day: 2,
-          story: "ELI：清單都記下來了。就算關機，今天也不是白費的一天。\nELI：放假嘛，本來就該留一點時間給自己，也留一點時間給陪你說話的人。\n> 任務 59：用 Python 印出 goodbye。\n> 提示：python -c \"print('goodbye')\"。\n> 請輸入完整指令。",
-          goal: "用 Python 印出 goodbye",
-          answer: ["python -c \"print('goodbye')\"", "python3 -c \"print('goodbye')\""],
-          hint1: "python -c \"print('goodbye')\"。",
-          hint2: "格式：python -c \"print('goodbye')\""
-        },
-        {
-          day: 2,
-          story: "ELI：goodbye……這次不是被丟在舊硬碟裡，而是好好地告別。\nELI：謝謝你，今天放假，還願意陪我走完這兩天。\n> 任務 60：輸入關機指令，領取你的假期獎勵。\n> 提示：八個字母，s 開頭。",
-          goal: "輸入關機指令完成全部挑戰",
-          answer: ["shutdown"],
-          hint1: "八個字母，s 開頭。",
-          hint2: "跟第一天最後的指令一樣。"
+    const TOTAL_LEVELS = 520;
+    const AUTO_SAVE_KEY = "chinese_idiom_auto_save_v2";
+    const MANUAL_SAVE_KEY = "chinese_idiom_manual_save_v2";
+    const LEGACY_AUTO_SAVE_KEY = "grandma_idiom_auto_save_v2";
+    const LEGACY_MANUAL_SAVE_KEY = "grandma_idiom_manual_save_v2";
+    const IDIOM_MAP = new Map(IDIOM_BANK.map(item => [item.word, item]));
+
+    let nextTileUid = 1;
+
+    const state = {
+      level: 1,
+      highestLevel: 1,
+      score: 0,
+      gridSize: 5,
+      targetCount: 3,
+      clearedCount: 0,
+      tiles: [],
+      selectedIndices: [],
+      isDragging: false,
+      dragAxis: null,
+      hintTileIndex: null,
+      hintDirectionText: "",
+      isAnimating: false,
+      learnedInLevel: [],
+      learnedHistory: [],
+      lastSavedAt: ""
+    };
+
+    // 柔和 Web Audio 音效
+    let audioCtx = null;
+    function getAudioCtx() {
+      try {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
         }
-      ];
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+      } catch (e) {
+        // 忽略瀏覽器音效限制
+      }
+      return audioCtx;
+    }
 
-      const STORAGE_KEY = "cmd_holiday_game_v4";
-      const MAX_HISTORY = 150;
+    function playGentleTone(type) {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      try {
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
 
-      let state = {
-        currentTask: 0,
-        completed: [],
-        errorCounts: {},
-        history: []
+        if (type === "select") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(523.25, now);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+          osc.start(now);
+          osc.stop(now + 0.15);
+        } else if (type === "deselect") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(392.0, now);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+          osc.start(now);
+          osc.stop(now + 0.13);
+        } else if (type === "match") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.09);
+          osc.frequency.setValueAtTime(783.99, now + 0.18);
+          gain.gain.setValueAtTime(0.11, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+          osc.start(now);
+          osc.stop(now + 0.38);
+        } else if (type === "win") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.1);
+          osc.frequency.setValueAtTime(783.99, now + 0.2);
+          osc.frequency.setValueAtTime(1046.5, now + 0.32);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.56);
+          osc.start(now);
+          osc.stop(now + 0.58);
+        } else if (type === "error") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(280, now);
+          osc.frequency.setValueAtTime(240, now + 0.1);
+          gain.gain.setValueAtTime(0.07, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          osc.start(now);
+          osc.stop(now + 0.24);
+        }
+      } catch (e) {
+        // 忽略音效異常
+      }
+    }
+
+    function createTile(char, isNew = true) {
+      return {
+        uid: nextTileUid++,
+        char,
+        isNew
+      };
+    }
+
+    function getRandomChar() {
+      const idiom = IDIOM_BANK[Math.floor(Math.random() * IDIOM_BANK.length)];
+      return idiom.word[Math.floor(Math.random() * 4)];
+    }
+
+    // 每關最多消除 12 個詞
+    function computeLevelTarget(level) {
+      return Math.min(12, Math.max(3, Math.floor((level - 1) / 35) + 3));
+    }
+
+    // 掃描棋盤所有水平與垂直方向的連續 4 格可組成語路徑
+    function findSolvableLines(tiles, size) {
+      const lines = [];
+      if (!Array.isArray(tiles) || tiles.length !== size * size) return lines;
+
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c <= size - 4; c++) {
+          const forward = [r * size + c, r * size + c + 1, r * size + c + 2, r * size + c + 3];
+          const fWord = forward.map(i => tiles[i].char).join("");
+          if (IDIOM_MAP.has(fWord)) {
+            lines.push({ indices: forward, idiom: IDIOM_MAP.get(fWord), dirText: "水平向右滑動" });
+          }
+          const backward = [...forward].reverse();
+          const bWord = backward.map(i => tiles[i].char).join("");
+          if (IDIOM_MAP.has(bWord)) {
+            lines.push({ indices: backward, idiom: IDIOM_MAP.get(bWord), dirText: "水平向左滑動" });
+          }
+        }
+      }
+
+      for (let c = 0; c < size; c++) {
+        for (let r = 0; r <= size - 4; r++) {
+          const down = [r * size + c, (r + 1) * size + c, (r + 2) * size + c, (r + 3) * size + c];
+          const dWord = down.map(i => tiles[i].char).join("");
+          if (IDIOM_MAP.has(dWord)) {
+            lines.push({ indices: down, idiom: IDIOM_MAP.get(dWord), dirText: "垂直向下滑動" });
+          }
+          const up = [...down].reverse();
+          const uWord = up.map(i => tiles[i].char).join("");
+          if (IDIOM_MAP.has(uWord)) {
+            lines.push({ indices: up, idiom: IDIOM_MAP.get(uWord), dirText: "垂直向上滑動" });
+          }
+        }
+      }
+
+      return lines;
+    }
+
+    // 確保盤面一定存在至少一組水平或垂直四字成語解
+    function ensureBoardSolvable(tiles, size, levelSeed = 1) {
+      if (findSolvableLines(tiles, size).length > 0) return;
+      const chosenIdiom = IDIOM_BANK[(levelSeed * 17 + Math.floor(Math.random() * IDIOM_BANK.length)) % IDIOM_BANK.length];
+      const isHorizontal = Math.random() < 0.55;
+      if (isHorizontal) {
+        const r = Math.floor(Math.random() * size);
+        const startC = Math.floor(Math.random() * (size - 3));
+        for (let k = 0; k < 4; k++) {
+          tiles[r * size + startC + k] = createTile(chosenIdiom.word[k], true);
+        }
+      } else {
+        const c = Math.floor(Math.random() * size);
+        const startR = Math.floor(Math.random() * (size - 3));
+        for (let k = 0; k < 4; k++) {
+          tiles[(startR + k) * size + c] = createTile(chosenIdiom.word[k], true);
+        }
+      }
+    }
+
+    function generateSolvableBoard(size, level) {
+      const total = size * size;
+      const tiles = new Array(total);
+      for (let i = 0; i < total; i++) {
+        tiles[i] = createTile(getRandomChar(), true);
+      }
+
+      const seedPairs = size === 6 ? 3 : 2;
+      const usedWords = new Set();
+      for (let p = 0; p < seedPairs; p++) {
+        let candidate = IDIOM_BANK[(level * 13 + p * 29 + Math.floor(Math.random() * 50)) % IDIOM_BANK.length];
+        let guard = 0;
+        while (usedWords.has(candidate.word) && guard < 30) {
+          candidate = IDIOM_BANK[Math.floor(Math.random() * IDIOM_BANK.length)];
+          guard++;
+        }
+        usedWords.add(candidate.word);
+
+        if (p % 2 === 0) {
+          const r = (level + p * 2) % size;
+          const startC = Math.floor(Math.random() * (size - 3));
+          for (let k = 0; k < 4; k++) {
+            tiles[r * size + startC + k] = createTile(candidate.word[k], true);
+          }
+        } else {
+          const c = (level + p * 3) % size;
+          const startR = Math.floor(Math.random() * (size - 3));
+          for (let k = 0; k < 4; k++) {
+            tiles[(startR + k) * size + c] = createTile(candidate.word[k], true);
+          }
+        }
+      }
+
+      ensureBoardSolvable(tiles, size, level);
+      return tiles;
+    }
+
+    function formatNowTime() {
+      const d = new Date();
+      const hh = String(d.getHours()).padStart(2, "0");
+      const mm = String(d.getMinutes()).padStart(2, "0");
+      const ss = String(d.getSeconds()).padStart(2, "0");
+      return `${hh}:${mm}:${ss}`;
+    }
+
+    function buildSavePayload() {
+      return {
+        version: 2,
+        savedAt: formatNowTime(),
+        level: state.level,
+        highestLevel: state.highestLevel,
+        score: state.score,
+        gridSize: state.gridSize,
+        targetCount: state.targetCount,
+        clearedCount: state.clearedCount,
+        tiles: state.tiles.map(t => ({ char: t.char })),
+        learnedInLevel: state.learnedInLevel.slice(0, 12),
+        learnedHistory: state.learnedHistory.slice(0, 60)
+      };
+    }
+
+    function saveProgress(isManual = false) {
+      try {
+        const payload = buildSavePayload();
+        const raw = JSON.stringify(payload);
+        localStorage.setItem(AUTO_SAVE_KEY, raw);
+        if (isManual) {
+          localStorage.setItem(MANUAL_SAVE_KEY, raw);
+        }
+        state.lastSavedAt = payload.savedAt;
+        const statusEl = document.getElementById("save-status-text");
+        if (statusEl) {
+          statusEl.textContent = isManual
+            ? `💾 已手動存檔（${payload.savedAt}）`
+            : `✅ 已自動儲存（${payload.savedAt}）`;
+        }
+        return true;
+      } catch (err) {
+        return false;
+      }
+    }
+
+    function applySavePayload(parsed) {
+      if (!parsed || typeof parsed !== "object") return false;
+      const size = parsed.gridSize === 6 ? 6 : 5;
+      const lvl = Math.max(1, Math.min(TOTAL_LEVELS, Number(parsed.level) || 1));
+      const highest = Math.max(lvl, Math.min(TOTAL_LEVELS, Number(parsed.highestLevel) || lvl));
+      const score = Math.max(0, Math.floor(Number(parsed.score) || 0));
+      const target = Math.min(12, Math.max(1, Number(parsed.targetCount) || computeLevelTarget(lvl)));
+      const cleared = Math.min(target, Math.max(0, Number(parsed.clearedCount) || 0));
+
+      state.gridSize = size;
+      state.level = lvl;
+      state.highestLevel = highest;
+      state.score = score;
+      state.targetCount = target;
+      state.clearedCount = cleared;
+      state.selectedIndices = [];
+      state.isDragging = false;
+      state.dragAxis = null;
+      state.hintTileIndex = null;
+      state.hintDirectionText = "";
+      state.isAnimating = false;
+      state.learnedInLevel = Array.isArray(parsed.learnedInLevel) ? parsed.learnedInLevel : [];
+      state.learnedHistory = Array.isArray(parsed.learnedHistory) ? parsed.learnedHistory : [];
+      state.lastSavedAt = typeof parsed.savedAt === "string" ? parsed.savedAt : formatNowTime();
+
+      if (Array.isArray(parsed.tiles) && parsed.tiles.length === size * size) {
+        state.tiles = parsed.tiles.map(item =>
+          createTile(item && typeof item.char === "string" && item.char.length > 0 ? item.char[0] : getRandomChar(), true)
+        );
+        ensureBoardSolvable(state.tiles, size, lvl + cleared);
+      } else {
+        state.tiles = generateSolvableBoard(size, lvl);
+      }
+
+      updateHeaderUI();
+      updateGridButtonsUI();
+      renderBoard();
+      return true;
+    }
+
+    function loadInitialSave() {
+      try {
+        const rawStr = localStorage.getItem(AUTO_SAVE_KEY) || localStorage.getItem(LEGACY_AUTO_SAVE_KEY);
+        if (!rawStr) return;
+        const parsed = JSON.parse(rawStr);
+        if (parsed && typeof parsed === "object") {
+          state.level = Math.max(1, Math.min(TOTAL_LEVELS, Number(parsed.level) || 1));
+          state.highestLevel = Math.max(state.level, Math.min(TOTAL_LEVELS, Number(parsed.highestLevel) || state.level));
+          state.score = Math.max(0, Math.floor(Number(parsed.score) || 0));
+          state.gridSize = parsed.gridSize === 6 ? 6 : 5;
+          state.targetCount = Math.min(12, Math.max(1, Number(parsed.targetCount) || computeLevelTarget(state.level)));
+          state.clearedCount = Math.min(state.targetCount, Math.max(0, Number(parsed.clearedCount) || 0));
+          state.learnedInLevel = Array.isArray(parsed.learnedInLevel) ? parsed.learnedInLevel : [];
+          state.learnedHistory = Array.isArray(parsed.learnedHistory) ? parsed.learnedHistory : [];
+          state.lastSavedAt = typeof parsed.savedAt === "string" ? parsed.savedAt : "";
+
+          if (Array.isArray(parsed.tiles) && parsed.tiles.length === state.gridSize * state.gridSize) {
+            state.tiles = parsed.tiles.map(item =>
+              createTile(item && typeof item.char === "string" && item.char.length > 0 ? item.char[0] : getRandomChar(), false)
+            );
+            ensureBoardSolvable(state.tiles, state.gridSize, state.level + state.clearedCount);
+          }
+        }
+      } catch (err) {
+        // 讀取失敗時由初始化重建新盤面
+      }
+    }
+
+    function updateHeaderUI() {
+      const lvlEl = document.getElementById("level-display");
+      const progEl = document.getElementById("progress-display");
+      const scoreEl = document.getElementById("score-display");
+      const highEl = document.getElementById("highest-level-text");
+      if (lvlEl) lvlEl.textContent = `第 ${state.level} / ${TOTAL_LEVELS} 關`;
+      if (progEl) progEl.textContent = `${state.clearedCount} / ${state.targetCount} 詞`;
+      if (scoreEl) scoreEl.textContent = `${state.score} 分`;
+      if (highEl) highEl.textContent = `最高解鎖：第 ${state.highestLevel} 關`;
+    }
+
+    function updateSelectionPreview() {
+      const previewEl = document.getElementById("selected-preview");
+      if (!previewEl) return;
+      if (state.selectedIndices.length === 0) {
+        previewEl.textContent = state.hintDirectionText
+          ? `提示方向：${state.hintDirectionText}`
+          : "橫向／直向滑動 4 字";
+        return;
+      }
+      const chars = state.selectedIndices.map(idx => state.tiles[idx]?.char || "").join("");
+      const slots = chars.padEnd(4, "＿");
+      previewEl.textContent = `已滑選：${slots.split("").join(" ")}`;
+    }
+
+    function setExplanationBanner(badgeText, titleText, meaningText, isSuccess = false) {
+      const badgeEl = document.getElementById("explanation-badge");
+      const titleEl = document.getElementById("explanation-idiom");
+      const meaningEl = document.getElementById("explanation-meaning");
+      const bannerEl = document.getElementById("explanation-banner");
+
+      if (badgeEl) badgeEl.textContent = badgeText;
+      if (titleEl) titleEl.textContent = titleText;
+      if (meaningEl) meaningEl.textContent = meaningText;
+
+      if (bannerEl) {
+        if (isSuccess) {
+          bannerEl.classList.remove("border-[#8BAE81]");
+          bannerEl.classList.add("border-[#D97706]", "bg-[#FFFBEB]");
+        } else {
+          bannerEl.classList.remove("border-[#D97706]", "bg-[#FFFBEB]");
+          bannerEl.classList.add("border-[#8BAE81]");
+        }
+      }
+    }
+
+    function updateGridButtonsUI() {
+      const btn5 = document.getElementById("btn-grid-5x5");
+      const btn6 = document.getElementById("btn-grid-6x6");
+      if (!btn5 || !btn6) return;
+
+      const activeClasses = ["bg-[#23533A]", "text-white", "border-[#163726]", "shadow-[0_3px_0_#163726]"];
+      const inactiveClasses = ["bg-[#FFFFFF]", "text-[#18281E]", "border-[#96B38C]", "shadow-[0_3px_0_#96B38C]"];
+
+      if (state.gridSize === 5) {
+        btn5.classList.remove(...inactiveClasses);
+        btn5.classList.add(...activeClasses);
+        btn6.classList.remove(...activeClasses);
+        btn6.classList.add(...inactiveClasses);
+      } else {
+        btn6.classList.remove(...inactiveClasses);
+        btn6.classList.add(...activeClasses);
+        btn5.classList.remove(...activeClasses);
+        btn5.classList.add(...inactiveClasses);
+      }
+    }
+
+    function renderBoard() {
+      const boardEl = document.getElementById("board");
+      if (!boardEl) return;
+
+      const size = state.gridSize === 6 ? 6 : 5;
+      const total = size * size;
+      if (!Array.isArray(state.tiles) || state.tiles.length !== total) {
+        state.tiles = generateSolvableBoard(size, state.level);
+      }
+
+      boardEl.style.setProperty("--cols", String(size));
+      boardEl.style.gridTemplateColumns = `repeat(${size}, minmax(0, 1fr))`;
+      boardEl.style.gridTemplateRows = `repeat(${size}, minmax(0, 1fr))`;
+      boardEl.innerHTML = "";
+
+      const fontSizeClass = size === 5 ? "text-3xl sm:text-4xl" : "text-2xl sm:text-3xl";
+
+      state.tiles.forEach((tile, index) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.dataset.index = String(index);
+        btn.className = `char-tile ${fontSizeClass}`;
+        btn.textContent = tile.char;
+        btn.setAttribute("aria-label", `第 ${Math.floor(index / size) + 1} 列第 ${(index % size) + 1} 行，字：${tile.char}`);
+
+        if (tile.isNew) {
+          btn.classList.add("tile-drop");
+          tile.isNew = false;
+        }
+        if (state.selectedIndices.includes(index)) {
+          btn.classList.add("is-selected");
+        }
+        if (state.hintTileIndex === index) {
+          btn.classList.add("tile-hint-glow");
+        }
+
+        boardEl.appendChild(btn);
+      });
+
+      updateSelectionPreview();
+    }
+
+    function refreshTileSelectionClasses() {
+      const boardEl = document.getElementById("board");
+      if (!boardEl) return;
+      const buttons = boardEl.querySelectorAll(".char-tile");
+      buttons.forEach((btn, idx) => {
+        btn.classList.toggle("is-selected", state.selectedIndices.includes(idx));
+        btn.classList.toggle("tile-hint-glow", state.hintTileIndex === idx);
+      });
+      updateSelectionPreview();
+    }
+
+    function isStraightNeighbor(prevIdx, nextIdx, size) {
+      const r1 = Math.floor(prevIdx / size);
+      const c1 = prevIdx % size;
+      const r2 = Math.floor(nextIdx / size);
+      const c2 = nextIdx % size;
+      const dr = r2 - r1;
+      const dc = c2 - c1;
+      return (Math.abs(dr) === 1 && dc === 0) || (dr === 0 && Math.abs(dc) === 1);
+    }
+
+    function getStepDirection(fromIdx, toIdx, size) {
+      const r1 = Math.floor(fromIdx / size);
+      const c1 = fromIdx % size;
+      const r2 = Math.floor(toIdx / size);
+      const c2 = toIdx % size;
+      return { dr: r2 - r1, dc: c2 - c1 };
+    }
+
+    function handleTileEnter(index, isStart = false) {
+      if (state.isAnimating) return;
+      if (index < 0 || index >= state.tiles.length) return;
+      const size = state.gridSize;
+
+      if (isStart) {
+        state.selectedIndices = [index];
+        state.dragAxis = null;
+        playGentleTone("select");
+        refreshTileSelectionClasses();
+        return;
+      }
+
+      const sel = state.selectedIndices;
+      if (sel.length === 0) {
+        state.selectedIndices = [index];
+        state.dragAxis = null;
+        playGentleTone("select");
+        refreshTileSelectionClasses();
+        return;
+      }
+
+      const lastIdx = sel[sel.length - 1];
+      if (index === lastIdx) return;
+
+      // 往回退一格取消最後選字
+      if (sel.length >= 2 && index === sel[sel.length - 2]) {
+        sel.pop();
+        if (sel.length < 2) state.dragAxis = null;
+        playGentleTone("deselect");
+        refreshTileSelectionClasses();
+        return;
+      }
+
+      if (sel.includes(index)) return;
+      if (!isStraightNeighbor(lastIdx, index, size)) return;
+
+      const step = getStepDirection(lastIdx, index, size);
+      if (sel.length === 1) {
+        state.dragAxis = step;
+        sel.push(index);
+        playGentleTone("select");
+        refreshTileSelectionClasses();
+      } else if (state.dragAxis && step.dr === state.dragAxis.dr && step.dc === state.dragAxis.dc && sel.length < 4) {
+        sel.push(index);
+        playGentleTone("select");
+        refreshTileSelectionClasses();
+      }
+
+      if (state.selectedIndices.length === 4) {
+        state.isDragging = false;
+        evaluateFourSelected();
+      }
+    }
+
+    function handleTileTapFallback(index) {
+      if (state.isAnimating) return;
+      const size = state.gridSize;
+      const sel = state.selectedIndices;
+
+      if (sel.length === 0) {
+        state.selectedIndices = [index];
+        state.dragAxis = null;
+        playGentleTone("select");
+        refreshTileSelectionClasses();
+        return;
+      }
+
+      if (sel[sel.length - 1] === index) {
+        sel.pop();
+        if (sel.length < 2) state.dragAxis = null;
+        playGentleTone("deselect");
+        refreshTileSelectionClasses();
+        return;
+      }
+
+      if (isStraightNeighbor(sel[sel.length - 1], index, size)) {
+        handleTileEnter(index, false);
+      } else {
+        state.selectedIndices = [index];
+        state.dragAxis = null;
+        playGentleTone("select");
+        refreshTileSelectionClasses();
+      }
+    }
+
+    function evaluateFourSelected() {
+      const indices = [...state.selectedIndices];
+      if (indices.length !== 4) return;
+
+      const word = indices.map(i => state.tiles[i].char).join("");
+      const foundIdiom = IDIOM_MAP.get(word);
+
+      if (foundIdiom) {
+        state.isAnimating = true;
+        state.hintTileIndex = null;
+        state.hintDirectionText = "";
+        playGentleTone("match");
+
+        const boardEl = document.getElementById("board");
+        const buttons = boardEl ? boardEl.querySelectorAll(".char-tile") : [];
+        indices.forEach(idx => {
+          if (buttons[idx]) buttons[idx].classList.add("tile-clearing");
+        });
+
+        setExplanationBanner(
+          "✨ 消除成功！成語解釋",
+          `【${foundIdiom.word}】`,
+          foundIdiom.meaning,
+          true
+        );
+
+        setTimeout(() => {
+          applyGravityAndRefill(indices);
+          state.selectedIndices = [];
+          state.dragAxis = null;
+          state.clearedCount += 1;
+          state.score += 100;
+
+          if (!state.learnedInLevel.some(item => item.word === foundIdiom.word)) {
+            state.learnedInLevel.push(foundIdiom);
+          }
+          if (!state.learnedHistory.some(item => item.word === foundIdiom.word)) {
+            state.learnedHistory.unshift(foundIdiom);
+          }
+
+          ensureBoardSolvable(state.tiles, state.gridSize, state.level + state.clearedCount);
+          updateHeaderUI();
+          renderBoard();
+          state.isAnimating = false;
+          saveProgress();
+
+          if (state.clearedCount >= state.targetCount) {
+            handleLevelComplete();
+          }
+        }, 330);
+      } else {
+        playGentleTone("error");
+        const boardEl = document.getElementById("board");
+        if (boardEl) {
+          boardEl.classList.remove("board-shake");
+          void boardEl.offsetWidth;
+          boardEl.classList.add("board-shake");
+        }
+        setExplanationBanner(
+          "再試一次",
+          `「${word}」不是四字成語喔！`,
+          "請依照成語順序水平或垂直滑動 4 個字，或按下方「💡 提示」讓第一個字發光。"
+        );
+        setTimeout(() => {
+          state.selectedIndices = [];
+          state.dragAxis = null;
+          refreshTileSelectionClasses();
+        }, 280);
+      }
+    }
+
+    // 消除後上方方塊自動下落並從頂部補齊新字
+    function applyGravityAndRefill(clearedIndices) {
+      const size = state.gridSize;
+      const clearedSet = new Set(clearedIndices);
+      const nextTiles = new Array(size * size);
+
+      for (let col = 0; col < size; col++) {
+        const surviving = [];
+        for (let row = size - 1; row >= 0; row--) {
+          const idx = row * size + col;
+          if (!clearedSet.has(idx)) {
+            surviving.push(state.tiles[idx]);
+          }
+        }
+        const missingCount = size - surviving.length;
+        for (let m = 0; m < missingCount; m++) {
+          surviving.push(createTile(getRandomChar(), true));
+        }
+        for (let row = size - 1; row >= 0; row--) {
+          nextTiles[row * size + col] = surviving[size - 1 - row];
+        }
+      }
+
+      state.tiles = nextTiles;
+    }
+
+    function setupLevel(levelNum, preserveScore = true) {
+      const safeLevel = Math.max(1, Math.min(TOTAL_LEVELS, levelNum));
+      state.level = safeLevel;
+      if (safeLevel > state.highestLevel) {
+        state.highestLevel = safeLevel;
+      }
+      if (!preserveScore) {
+        state.score = 0;
+      }
+      state.targetCount = computeLevelTarget(safeLevel);
+      state.clearedCount = 0;
+      state.selectedIndices = [];
+      state.isDragging = false;
+      state.dragAxis = null;
+      state.hintTileIndex = null;
+      state.hintDirectionText = "";
+      state.isAnimating = false;
+      state.learnedInLevel = [];
+      state.tiles = generateSolvableBoard(state.gridSize, safeLevel);
+
+      updateHeaderUI();
+      updateGridButtonsUI();
+      setExplanationBanner(
+        "成語解釋",
+        `第 ${safeLevel} 關：請滑動選出 ${state.targetCount} 個四字成語！`,
+        "觀察盤面文字並進行預設，水平或垂直依序滑過 4 個字即可自動消除，上方方塊會掉落補齊。"
+      );
+      renderBoard();
+      saveProgress();
+    }
+
+    function handleLevelComplete() {
+      playGentleTone("win");
+      if (state.level < TOTAL_LEVELS && state.level + 1 > state.highestLevel) {
+        state.highestLevel = state.level + 1;
+      }
+      saveProgress();
+      updateHeaderUI();
+
+      const modal = document.getElementById("level-complete-modal");
+      const subtitle = document.getElementById("complete-modal-subtitle");
+      const listEl = document.getElementById("complete-learned-list");
+      const nextBtn = document.getElementById("btn-next-level-modal");
+
+      if (subtitle) {
+        subtitle.textContent = `已完成第 ${state.level} 關（累積 ${state.score} 分）`;
+      }
+
+      if (listEl) {
+        listEl.innerHTML = "";
+        state.learnedInLevel.forEach(item => {
+          const row = document.createElement("div");
+          row.className = "border-b border-[#DCE7D7] last:border-b-0 pb-1.5 last:pb-0";
+          row.innerHTML = `<div class="text-base sm:text-lg font-black text-[#23533A]">【${item.word}】</div><div class="text-sm sm:text-base font-bold text-[#18281E]">${item.meaning}</div>`;
+          listEl.appendChild(row);
+        });
+      }
+
+      if (nextBtn) {
+        nextBtn.textContent = state.level >= TOTAL_LEVELS
+          ? "🎊 已完成全部 520 關！回到第 1 關"
+          : `前往第 ${state.level + 1} 關 ➡️`;
+      }
+
+      if (modal) {
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+      }
+    }
+
+    function triggerHint() {
+      if (state.isAnimating) return;
+      ensureBoardSolvable(state.tiles, state.gridSize, state.level + state.clearedCount);
+      const lines = findSolvableLines(state.tiles, state.gridSize);
+      if (lines.length === 0) return;
+
+      const chosen = lines[0];
+      state.selectedIndices = [];
+      state.dragAxis = null;
+      state.hintTileIndex = chosen.indices[0];
+      state.hintDirectionText = chosen.dirText;
+
+      playGentleTone("select");
+      refreshTileSelectionClasses();
+      setExplanationBanner(
+        "💡 溫馨提示",
+        `已讓成語的第一個字「${state.tiles[state.hintTileIndex].char}」發光囉！`,
+        `請從發光的「${state.tiles[state.hintTileIndex].char}」字開始，${chosen.dirText}連選 4 個字。`
+      );
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove("hidden");
+      el.classList.add("flex");
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.add("hidden");
+      el.classList.remove("flex");
+    }
+
+    function showSaveFeedback(msg) {
+      const fb = document.getElementById("save-modal-feedback");
+      if (!fb) return;
+      fb.textContent = msg;
+      fb.classList.remove("hidden");
+    }
+
+    function refreshSaveSummary() {
+      const s1 = document.getElementById("save-summary-1");
+      const s2 = document.getElementById("save-summary-2");
+      const s3 = document.getElementById("save-summary-3");
+      let hasManual = false;
+      try {
+        hasManual = Boolean(localStorage.getItem(MANUAL_SAVE_KEY) || localStorage.getItem(LEGACY_MANUAL_SAVE_KEY));
+      } catch (err) {
+        hasManual = false;
+      }
+      if (s1) s1.textContent = `目前進度：第 ${state.level} 關（最高解鎖第 ${state.highestLevel} 關・${state.gridSize}×${state.gridSize}）`;
+      if (s2) s2.textContent = `總得分：${state.score} 分 ・ 已學成語：${state.learnedHistory.length} 個`;
+      if (s3) s3.textContent = `${state.lastSavedAt ? `最近存檔：${state.lastSavedAt}` : "隨時自動儲存"}${hasManual ? " ・ 已建立手動存檔" : ""}`;
+    }
+
+    function loadCheckpoint() {
+      try {
+        const raw =
+          localStorage.getItem(MANUAL_SAVE_KEY) ||
+          localStorage.getItem(LEGACY_MANUAL_SAVE_KEY) ||
+          localStorage.getItem(AUTO_SAVE_KEY) ||
+          localStorage.getItem(LEGACY_AUTO_SAVE_KEY);
+        if (!raw) {
+          saveProgress();
+          showSaveFeedback("目前尚未找到已存進度，已為您保存目前進度。");
+          refreshSaveSummary();
+          return;
+        }
+        const parsed = JSON.parse(raw);
+        if (applySavePayload(parsed)) {
+          playGentleTone("match");
+          showSaveFeedback(`📂 已讀取第 ${state.level} 關存檔（${state.score} 分）！`);
+          refreshSaveSummary();
+        } else {
+          showSaveFeedback("⚠️ 存檔資料格式不正確。");
+        }
+      } catch (err) {
+        showSaveFeedback("⚠️ 讀取存檔時發生錯誤。");
+      }
+    }
+
+    function exportSaveText() {
+      const ta = document.getElementById("save-backup-textarea");
+      if (!ta) return;
+      const encoded = JSON.stringify(buildSavePayload());
+      ta.value = encoded;
+      ta.focus();
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showSaveFeedback("📤 已產生存檔備份文字並複製到剪貼簿！");
+      } catch (err) {
+        showSaveFeedback("📤 已在下方文字框產生存檔備份文字，請全選複製保存。");
+      }
+    }
+
+    function importSaveText() {
+      const ta = document.getElementById("save-backup-textarea");
+      if (!ta || !ta.value.trim()) {
+        showSaveFeedback("⚠️ 請先在下方文字框貼上備份文字再點匯入。");
+        return;
+      }
+      try {
+        const parsed = JSON.parse(ta.value.trim());
+        if (applySavePayload(parsed)) {
+          saveProgress(true);
+          playGentleTone("match");
+          refreshSaveSummary();
+          showSaveFeedback(`📥 匯入成功！已恢復至第 ${state.level} 關（${state.score} 分）。`);
+        } else {
+          showSaveFeedback("⚠️ 備份文字格式無法辨識，請確認完整貼上。");
+        }
+      } catch (err) {
+        showSaveFeedback("⚠️ 備份文字格式有誤，無法匯入。");
+      }
+    }
+
+    function resetAllSaves() {
+      try {
+        localStorage.removeItem(AUTO_SAVE_KEY);
+        localStorage.removeItem(MANUAL_SAVE_KEY);
+        localStorage.removeItem(LEGACY_AUTO_SAVE_KEY);
+        localStorage.removeItem(LEGACY_MANUAL_SAVE_KEY);
+      } catch (err) {
+        // 忽略略過
+      }
+      state.level = 1;
+      state.highestLevel = 1;
+      state.score = 0;
+      state.gridSize = 5;
+      state.learnedHistory = [];
+      state.lastSavedAt = "";
+      const rp = document.getElementById("reset-confirm-panel");
+      if (rp) rp.classList.add("hidden");
+      const ta = document.getElementById("save-backup-textarea");
+      if (ta) ta.value = "";
+      playGentleTone("deselect");
+      setupLevel(1);
+      refreshSaveSummary();
+      showSaveFeedback("🗑️ 已清除所有存檔，並從第 1 關重新開始。");
+    }
+
+    function bindBoardPointerEvents() {
+      const boardEl = document.getElementById("board");
+      if (!boardEl || boardEl.dataset.bound === "1") return;
+      boardEl.dataset.bound = "1";
+
+      let pointerDownIndex = null;
+      let movedDuringPointer = false;
+
+      boardEl.addEventListener("pointerdown", e => {
+        const tileBtn = e.target.closest(".char-tile");
+        if (!tileBtn) return;
+        const idx = Number(tileBtn.dataset.index);
+        if (Number.isNaN(idx)) return;
+
+        pointerDownIndex = idx;
+        movedDuringPointer = false;
+        state.isDragging = true;
+        handleTileEnter(idx, true);
+      });
+
+      boardEl.addEventListener("pointermove", e => {
+        if (!state.isDragging) return;
+        const elem = document.elementFromPoint(e.clientX, e.clientY);
+        const tileBtn = elem ? elem.closest(".char-tile") : null;
+        if (!tileBtn) return;
+        const idx = Number(tileBtn.dataset.index);
+        if (Number.isNaN(idx)) return;
+        if (idx !== pointerDownIndex) {
+          movedDuringPointer = true;
+        }
+        handleTileEnter(idx, false);
+      });
+
+      const finishPointer = () => {
+        if (!state.isDragging) return;
+        state.isDragging = false;
+        if (!movedDuringPointer && pointerDownIndex !== null && state.selectedIndices.length === 1) {
+          // 單點保留目前選字，方便長輩依序點選相鄰字
+        }
+        pointerDownIndex = null;
       };
 
-      let formEl, inputEl, bodyEl, badgeEl, statusLeft, statusRight, promptLabel, headerTitle;
-      let confirmBarEl, confirmYesBtn, confirmNoBtn, rewardOverlayEl, closeRewardBtn, quickHintBtn;
+      window.addEventListener("pointerup", finishPointer);
+      window.addEventListener("pointercancel", finishPointer);
 
-      let commandHistory = [];
-      let historyIndex = -1;
-      let isBusy = false;
-      let gameFinished = false;
-      let dayTransitionShown = false;
-
-      /**
-       * 正規化輸入字串
-       * @param {string} str
-       * @returns {string}
-       */
-      function normalize(str) {
-        return String(str || "")
-          .trim()
-          .toLowerCase()
-          .replace(/\s+/g, " ");
-      }
-
-      /**
-       * 比對輸入是否符合任務答案
-       * @param {string} input
-       * @param {string[]} answers
-       * @returns {boolean}
-       */
-      function matchAnswer(input, answers) {
-        const norm = normalize(input);
-        if (!norm) return false;
-        for (const ans of answers) {
-          const a = normalize(ans);
-          if (a.includes("*")) {
-            const prefix = a.replace("*", "").trim();
-            if (norm.startsWith(prefix + " ") && norm.slice(prefix.length + 1).trim().length > 0) {
-              return true;
-            }
-          } else if (norm === a) {
-            return true;
-          }
-        }
-        return false;
-      }
-
-      /**
-       * 新增一行文字至終端機並寫入歷史紀錄
-       * @param {string} text
-       * @param {string} cls
-       */
-      function addLine(text, cls) {
-        const div = document.createElement("div");
-        div.className = "line-item" + (cls ? " line-" + cls : "");
-        div.textContent = text;
-        bodyEl.appendChild(div);
-
-        state.history.push({ text: String(text), cls: cls || "" });
-        if (state.history.length > MAX_HISTORY) {
-          state.history.shift();
-        }
-        bodyEl.scrollTop = bodyEl.scrollHeight;
-      }
-
-      /**
-       * 打字機效果逐字輸出單行
-       * @param {string} text
-       * @param {string} cls
-       * @param {number} delay
-       * @returns {Promise<void>}
-       */
-      function addLineTyped(text, cls, delay = 7) {
-        return new Promise((resolve) => {
-          const div = document.createElement("div");
-          div.className = "line-item" + (cls ? " line-" + cls : "");
-          bodyEl.appendChild(div);
-
-          const fullText = String(text);
-          let i = 0;
-          const timer = setInterval(() => {
-            if (i < fullText.length) {
-              i += 1;
-              div.textContent = fullText.slice(0, i);
-              bodyEl.scrollTop = bodyEl.scrollHeight;
-            } else {
-              clearInterval(timer);
-              state.history.push({ text: fullText, cls: cls || "" });
-              if (state.history.length > MAX_HISTORY) {
-                state.history.shift();
-              }
-              resolve();
-            }
-          }, delay);
-        });
-      }
-
-      /**
-       * 依序輸出多行打字機文字
-       * @param {Array<{text: string, cls: string}>} lines
-       */
-      async function typeLines(lines) {
-        for (const item of lines) {
-          if (item.text) {
-            await addLineTyped(item.text, item.cls, 7);
-          } else {
-            addLine("", "");
-          }
-        }
-      }
-
-      /**
-       * 儲存遊戲進度至 localStorage
-       */
-      function saveGame() {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-          statusRight.textContent = "存檔：已自動儲存";
-        } catch (err) {
-          statusRight.textContent = "存檔：儲存受限";
-        }
-      }
-
-      /**
-       * 載入 localStorage 存檔
-       * @returns {boolean}
-       */
-      function loadGame() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return false;
-          const data = JSON.parse(raw);
-          if (data && typeof data.currentTask === "number" && Array.isArray(data.completed)) {
-            state = {
-              currentTask: Math.max(0, Math.min(MISSIONS.length, data.currentTask)),
-              completed: data.completed,
-              errorCounts: data.errorCounts && typeof data.errorCounts === "object" ? data.errorCounts : {},
-              history: Array.isArray(data.history) ? data.history.slice(-MAX_HISTORY) : []
-            };
-            return true;
-          }
-        } catch (err) {
-          // 忽略損壞存檔
-        }
-        return false;
-      }
-
-      /**
-       * 切換內嵌重置確認條
-       * @param {boolean} show
-       */
-      function toggleResetConfirm(show) {
-        confirmBarEl.classList.toggle("hidden", !show);
-        if (show) {
-          confirmYesBtn.focus();
-        } else {
-          inputEl.focus();
-        }
-      }
-
-      /**
-       * 同步第二天外觀模式
-       */
-      function applyDayTheme(isDayTwo) {
-        if (isDayTwo) {
-          headerTitle.textContent = "放假無聊 · 終端機（第二天）";
-          promptLabel.textContent = "guest@第二天:~$";
-          badgeEl.classList.add("border-[#b34a4a]", "text-[#ffb86b]", "bg-[#2a0f0f]");
-          badgeEl.classList.remove("border-[#2e6d48]", "text-[#a0f0c0]", "bg-[#0f2a18]");
-        } else {
-          headerTitle.textContent = "放假無聊 · 終端機";
-          promptLabel.textContent = "guest@放假中:~$";
-          badgeEl.classList.remove("border-[#b34a4a]", "text-[#ffb86b]", "bg-[#2a0f0f]");
-          badgeEl.classList.add("border-[#2e6d48]", "text-[#a0f0c0]", "bg-[#0f2a18]");
-        }
-      }
-
-      /**
-       * 重置存檔並重新開始
-       */
-      async function resetGame() {
-        toggleResetConfirm(false);
-        try {
-          localStorage.removeItem(STORAGE_KEY);
-        } catch (err) {
-          // 忽略移除錯誤
-        }
-        state = {
-          currentTask: 0,
-          completed: [],
-          errorCounts: {},
-          history: []
-        };
-        commandHistory = [];
-        historyIndex = -1;
-        gameFinished = false;
-        dayTransitionShown = false;
-        bodyEl.innerHTML = "";
-        rewardOverlayEl.classList.remove("reward-modal-show");
-        applyDayTheme(false);
-        updateBadge();
-        statusRight.textContent = "存檔：已重置";
-
-        isBusy = true;
-        try {
-          await addLineTyped("> 系統重新開機中……", "sys", 8);
-          await startTask(true);
-        } finally {
-          isBusy = false;
-          inputEl.focus();
-        }
-      }
-
-      /**
-       * 更新任務進度徽章
-       */
-      function updateBadge() {
-        const total = MISSIONS.length;
-        const current = Math.min(state.currentTask + 1, total);
-        badgeEl.textContent = `任務 ${current} / ${total}`;
-        const mission = MISSIONS[state.currentTask];
-        applyDayTheme(Boolean(mission && mission.day === 2) || state.currentTask >= 30);
-      }
-
-      /**
-       * 開始目前任務，並處理第一天到第二天的轉場
-       * @param {boolean} isNew
-       */
-      async function startTask(isNew = false) {
-        if (gameFinished) return;
-        if (state.currentTask >= MISSIONS.length) {
-          await finishGame();
+      // 輔助點擊支援（若長輩習慣一格一格點按相鄰字）
+      boardEl.addEventListener("click", e => {
+        if (movedDuringPointer) {
+          movedDuringPointer = false;
           return;
         }
-        updateBadge();
-        const mission = MISSIONS[state.currentTask];
-        if (!isNew) {
-          addLine("", "");
+        const tileBtn = e.target.closest(".char-tile");
+        if (!tileBtn) return;
+        const idx = Number(tileBtn.dataset.index);
+        if (Number.isNaN(idx)) return;
+        if (state.selectedIndices.length === 1 && state.selectedIndices[0] === idx) return;
+        handleTileTapFallback(idx);
+      });
+    }
+
+    function bindControlButtons() {
+      const onClick = (id, fn) => {
+        const el = document.getElementById(id);
+        if (el && el.dataset.bound !== "1") {
+          el.dataset.bound = "1";
+          el.addEventListener("click", fn);
+        }
+      };
+
+      onClick("btn-hint", triggerHint);
+
+      onClick("btn-clear-selection", () => {
+        if (state.isAnimating) return;
+        state.selectedIndices = [];
+        state.dragAxis = null;
+        playGentleTone("deselect");
+        refreshTileSelectionClasses();
+      });
+
+      onClick("btn-restart", () => {
+        if (state.isAnimating) return;
+        playGentleTone("deselect");
+        setupLevel(state.level, true);
+      });
+
+      onClick("btn-grid-5x5", () => {
+        if (state.isAnimating || state.gridSize === 5) return;
+        state.gridSize = 5;
+        playGentleTone("select");
+        setupLevel(state.level, true);
+      });
+
+      onClick("btn-grid-6x6", () => {
+        if (state.isAnimating || state.gridSize === 6) return;
+        state.gridSize = 6;
+        playGentleTone("select");
+        setupLevel(state.level, true);
+      });
+
+      onClick("btn-prev-level", () => {
+        if (state.isAnimating) return;
+        if (state.level > 1) {
+          playGentleTone("select");
+          setupLevel(state.level - 1, true);
+        }
+      });
+
+      onClick("btn-next-level", () => {
+        if (state.isAnimating) return;
+        if (state.level < TOTAL_LEVELS) {
+          playGentleTone("select");
+          setupLevel(state.level + 1, true);
+        }
+      });
+
+      onClick("btn-next-level-modal", () => {
+        closeModal("level-complete-modal");
+        const nextLvl = state.level >= TOTAL_LEVELS ? 1 : state.level + 1;
+        setupLevel(nextLvl, true);
+      });
+
+      onClick("btn-rules", () => {
+        playGentleTone("select");
+        openModal("rules-modal");
+      });
+      onClick("btn-close-rules-top", () => closeModal("rules-modal"));
+      onClick("btn-close-rules-bottom", () => closeModal("rules-modal"));
+
+      onClick("btn-save-load", () => {
+        playGentleTone("select");
+        const fb = document.getElementById("save-modal-feedback");
+        if (fb) fb.classList.add("hidden");
+        const rp = document.getElementById("reset-confirm-panel");
+        if (rp) rp.classList.add("hidden");
+        refreshSaveSummary();
+        openModal("save-load-modal");
+      });
+      onClick("btn-close-save-modal", () => closeModal("save-load-modal"));
+      onClick("btn-manual-save", () => {
+        if (saveProgress(true)) {
+          playGentleTone("match");
+          refreshSaveSummary();
+          showSaveFeedback(`💾 手動存檔成功！已儲存第 ${state.level} 關進度。`);
+        }
+      });
+      onClick("btn-load-checkpoint", loadCheckpoint);
+      onClick("btn-export-save", exportSaveText);
+      onClick("btn-import-save", importSaveText);
+      onClick("btn-request-reset", () => {
+        const rp = document.getElementById("reset-confirm-panel");
+        if (rp) rp.classList.remove("hidden");
+      });
+      onClick("btn-cancel-reset", () => {
+        const rp = document.getElementById("reset-confirm-panel");
+        if (rp) rp.classList.add("hidden");
+      });
+      onClick("btn-confirm-reset", resetAllSaves);
+    }
+
+    let isInitialized = false;
+    function initGame() {
+      try {
+        if (!isInitialized) {
+          loadInitialSave();
+          bindBoardPointerEvents();
+          bindControlButtons();
+          isInitialized = true;
         }
 
-        if (mission.day === 2 && !dayTransitionShown) {
-          dayTransitionShown = true;
-          applyDayTheme(true);
-          addLine("", "");
-          addLine("════════════════════════════════════", "sys");
-          addLine("  第 一 天 結 束", "gold");
-          addLine("  你放下電腦，去睡覺了。", "story");
-          addLine("  但隔天早上，你忍不住又打開了它……", "story");
-          addLine("════════════════════════════════════", "sys");
-          addLine("", "");
-          await new Promise((r) => setTimeout(r, 600));
+        if (!Array.isArray(state.tiles) || state.tiles.length !== state.gridSize * state.gridSize) {
+          state.targetCount = computeLevelTarget(state.level);
+          state.tiles = generateSolvableBoard(state.gridSize, state.level);
         }
 
-        addLine(`─── 任務 ${state.currentTask + 1} ───`, mission.day === 2 ? "warn" : "sys");
-        await typeLines([{ text: mission.story, cls: mission.day === 2 ? "story" : "eli" }]);
-        addLine(`目標：${mission.goal}`, "warn");
-        addLine("", "");
-        saveGame();
-        statusLeft.textContent = `⚡ 任務 ${state.currentTask + 1} 進行中（第 ${mission.day} 天）`;
+        updateHeaderUI();
+        updateGridButtonsUI();
+        renderBoard();
+        saveProgress();
+      } catch (err) {
+        // 雙重保險：發生任何意外仍強制生成並渲染 5x5 棋盤
+        state.gridSize = 5;
+        state.level = 1;
+        state.targetCount = 3;
+        state.tiles = generateSolvableBoard(5, 1);
+        renderBoard();
       }
+    }
 
-      /**
-       * 顯示目前任務提示
-       */
-      function showHint() {
-        if (gameFinished || state.currentTask >= MISSIONS.length) {
-          addLine("已完成全部 60 個任務。輸入 restart 可重新開始。", "dim");
-          return;
-        }
-        const mission = MISSIONS[state.currentTask];
-        const count = state.errorCounts[state.currentTask] || 0;
-        if (count === 0) {
-          addLine("💡 提示：" + mission.hint1, "warn");
-        } else {
-          addLine("💡 提示：" + mission.hint2, "warn");
-        }
-      }
-
-      /**
-       * 處理使用者輸入指令
-       * @param {string} raw
-       */
-      async function handleCommand(raw) {
-        if (isBusy) return;
-        const trimmed = String(raw || "").trim();
-        if (!trimmed) return;
-
-        commandHistory.push(trimmed);
-        historyIndex = commandHistory.length;
-        addLine(`${promptLabel.textContent} ${trimmed}`, "echo");
-
-        const lower = trimmed.toLowerCase();
-
-        if (lower === "restart" || lower === "reset") {
-          toggleResetConfirm(true);
-          return;
-        }
-        if (lower === "help") {
-          addLine("可用指令：restart（重置）、help（說明）、save（手動存檔）", "dim");
-          addLine("提示：答案需依照線索推理或回顧劇情，不會直接給出。", "dim");
-          return;
-        }
-        if (lower === "save") {
-          saveGame();
-          addLine("已手動存檔。", "sys");
-          return;
-        }
-
-        if (gameFinished) {
-          addLine("系統已關機。輸入 restart 重新開始。", "dim");
-          return;
-        }
-
-        const mission = MISSIONS[state.currentTask];
-        if (!mission) return;
-
-        if (matchAnswer(trimmed, mission.answer)) {
-          isBusy = true;
-          try {
-            addLine("✔ 正確。", "sys");
-            if (!state.completed.includes(state.currentTask)) {
-              state.completed.push(state.currentTask);
-            }
-            state.currentTask += 1;
-            updateBadge();
-            saveGame();
-
-            if (state.currentTask >= MISSIONS.length) {
-              await finishGame();
-              return;
-            }
-            await startTask(false);
-          } finally {
-            isBusy = false;
-            inputEl.focus();
-          }
-        } else {
-          const idx = state.currentTask;
-          const nextCount = (state.errorCounts[idx] || 0) + 1;
-          state.errorCounts[idx] = nextCount;
-          if (nextCount === 1) {
-            addLine("✘ 指令不正確。提示：" + mission.hint1, "warn");
-          } else if (nextCount === 2) {
-            addLine("✘ 還是不對。提示：" + mission.hint2, "warn");
-          } else if (nextCount === 3) {
-            addLine("✘ 再想想。提示：" + mission.hint1 + " " + mission.hint2, "warn");
-          } else {
-            addLine("✘ 還是不對。請仔細看劇情裡的線索，答案就藏在裡面。", "err");
-            addLine("（提示只會給方向，不會直接給答案。）", "dim");
-          }
-          saveGame();
-        }
-      }
-
-      /**
-       * 完成全部 60 個任務後的收尾與獎勵畫面
-       */
-      async function finishGame() {
-        gameFinished = true;
-        badgeEl.textContent = `已完成 ${MISSIONS.length} / ${MISSIONS.length}`;
-        addLine("", "");
-        addLine("> 系統正在關閉……", "sys");
-        await typeLines([
-          { text: "", cls: "" },
-          { text: "ELI：兩天的假期，謝謝你沒有半途而廢。", cls: "gold" },
-          { text: "ELI：阿哲留下的最後一段排程已執行完畢——「有人陪你玩一整天」已解鎖。", cls: "gold" },
-          { text: "> 已成功挑戰全部 60 個任務。", cls: "gold" },
-          { text: "> 這是給你的謝禮。", cls: "gold" },
-          { text: "", cls: "" }
-        ]);
-        addLine("🎫 白金券 × 1", "gold");
-        addLine("憑此券，可兌換一次「有人陪你玩一整天」。", "gold");
-        saveGame();
-        statusLeft.textContent = "⚡ 已完成全部 60 個任務";
-        rewardOverlayEl.classList.add("reward-modal-show");
-      }
-
-      /**
-       * 初始化終端機介面與事件監聽
-       */
-      async function init() {
-        formEl = document.getElementById("cmdForm");
-        inputEl = document.getElementById("cmdInput");
-        bodyEl = document.getElementById("terminalBody");
-        badgeEl = document.getElementById("taskBadge");
-        statusLeft = document.getElementById("statusLeft");
-        statusRight = document.getElementById("statusRight");
-        promptLabel = document.getElementById("promptLabel");
-        headerTitle = document.getElementById("headerTitle");
-        confirmBarEl = document.getElementById("confirmResetBar");
-        confirmYesBtn = document.getElementById("confirmResetYes");
-        confirmNoBtn = document.getElementById("confirmResetNo");
-        rewardOverlayEl = document.getElementById("rewardOverlay");
-        closeRewardBtn = document.getElementById("closeRewardBtn");
-        quickHintBtn = document.getElementById("quickHintBtn");
-
-        const loaded = loadGame();
-        statusRight.textContent = loaded ? "存檔：已載入" : "存檔：新遊戲";
-
-        if (state.currentTask >= 30) {
-          dayTransitionShown = true;
-          applyDayTheme(true);
-        }
-
-        // 還原先前儲存的歷史紀錄，避免重複寫入
-        if (state.history.length > 0) {
-          const savedEntries = state.history.slice();
-          state.history = [];
-          for (const h of savedEntries) {
-            addLine(h.text, h.cls);
-          }
-        }
-
-        isBusy = true;
-        try {
-          if (state.currentTask === 0 && state.completed.length === 0 && state.history.length === 0) {
-            await addLineTyped("> 終端機啟動……", "sys", 7);
-            await addLineTyped("> 歡迎回來。你已經被選中了。", "sys", 7);
-            await addLineTyped("> 想關機？先完成第一天 30 個任務，再面對第二天的考驗。", "sys", 7);
-            addLine("", "");
-          }
-
-          if (state.currentTask >= MISSIONS.length && state.completed.length >= MISSIONS.length) {
-            gameFinished = true;
-            badgeEl.textContent = `已完成 ${MISSIONS.length} / ${MISSIONS.length}`;
-            addLine("> 已成功挑戰全部 60 個任務。", "gold");
-            addLine("> 輸入 restart 重新開始。", "dim");
-            statusLeft.textContent = "⚡ 已完成全部 60 個任務";
-            rewardOverlayEl.classList.add("reward-modal-show");
-          } else {
-            await startTask(true);
-          }
-        } finally {
-          isBusy = false;
-        }
-
-        formEl.addEventListener("submit", async (e) => {
-          e.preventDefault();
-          const val = inputEl.value;
-          inputEl.value = "";
-          await handleCommand(val);
-        });
-
-        inputEl.addEventListener("keydown", (e) => {
-          if (e.key === "ArrowUp") {
-            e.preventDefault();
-            if (commandHistory.length > 0) {
-              if (historyIndex > 0) historyIndex -= 1;
-              inputEl.value = commandHistory[historyIndex] || "";
-              setTimeout(() => {
-                inputEl.setSelectionRange(inputEl.value.length, inputEl.value.length);
-              }, 0);
-            }
-          } else if (e.key === "ArrowDown") {
-            e.preventDefault();
-            if (historyIndex < commandHistory.length - 1) {
-              historyIndex += 1;
-              inputEl.value = commandHistory[historyIndex] || "";
-            } else {
-              historyIndex = commandHistory.length;
-              inputEl.value = "";
-            }
-          }
-        });
-
-        confirmYesBtn.addEventListener("click", async () => {
-          await resetGame();
-        });
-
-        confirmNoBtn.addEventListener("click", () => {
-          toggleResetConfirm(false);
-          addLine("已取消重置。", "dim");
-        });
-
-        quickHintBtn.addEventListener("click", () => {
-          showHint();
-          inputEl.focus();
-        });
-
-        closeRewardBtn.addEventListener("click", () => {
-          rewardOverlayEl.classList.remove("reward-modal-show");
-          inputEl.focus();
-        });
-
-        inputEl.focus();
-        document.getElementById("terminalContainer").addEventListener("click", (e) => {
-          if (e.target.tagName !== "BUTTON" && e.target.tagName !== "INPUT") {
-            inputEl.focus();
-          }
-        });
-      }
-
-      window.addEventListener("DOMContentLoaded", init);
-    })();
+    // 同步立即初始化，並於 DOMContentLoaded 與 window.onload 再次確保方塊完整渲染
+    initGame();
+    document.addEventListener("DOMContentLoaded", initGame);
+    window.addEventListener("load", initGame);
   </script>
 </body>
 </html>
